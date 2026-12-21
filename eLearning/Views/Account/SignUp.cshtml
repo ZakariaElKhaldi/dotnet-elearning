@@ -1,0 +1,21 @@
+@model SignUpModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<form asp-action="SignUp" method="post">
+    <div asp-validation-summary="All" role="alert"></div>
+    <div class="names">
+        <div>
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName" autocomplete="given-name" required />
+        </div>
+        <div>
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName" autocomplete="family-name" required />
+        </div>
+    </div>
+    <partial name="_Email" model="Model" />
+    <partial name="_NewPassword" model="Model" />
+    <button>Create account</button>
+</form>
+<p>Already have an account? <a asp-action="SignIn">Sign in</a></p>

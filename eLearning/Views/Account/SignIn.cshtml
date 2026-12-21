@@ -1,0 +1,21 @@
+@model SignInModel
+@inject Microsoft.AspNetCore.Identity.SignInManager<User> Sessions
+@{
+    ViewData["Title"] = "Sign in";
+    var googleEnabled = (await Sessions.GetExternalAuthenticationSchemesAsync()).Any(s => s.Name == "Google");
+}
+<form asp-action="Google" method="post">
+    <button class="google" disabled="@(!googleEnabled)" title="@(googleEnabled ? null : "Google sign-in is not configured")">
+        <strong>G</strong> Continue with Google
+    </button>
+</form>
+<div class="divider">or</div>
+<form asp-action="SignIn" method="post">
+    <div asp-validation-summary="All" role="alert"></div>
+    <partial name="_Email" model="Model" />
+    <label asp-for="Password"></label>
+    <input asp-for="Password" autocomplete="current-password" required />
+    <a class="forgot" asp-action="ForgotPassword">Forgot password?</a>
+    <button>Sign in</button>
+</form>
+<p>New here? <a asp-action="SignUp">Create account</a></p>
