@@ -1,0 +1,9 @@
+bin/
+obj/
+.local-sdk/
+*.bundle
+.vs/
+.idea/
+*.user
+.env
+appsettings.Local.json
