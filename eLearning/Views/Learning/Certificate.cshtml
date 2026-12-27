@@ -13,6 +13,7 @@
     <a class="el-action" asp-action="Download" asp-route-code="@Model.CertificateCode">Download PDF</a>
     <button class="outline" id="print">Print</button>
     <a asp-action="Verify" asp-route-code="@Model.CertificateCode">Public verification link</a>
+    <small>Anyone with the link can see your name, course and issue date.</small>
     <a asp-action="Play" asp-route-id="@Model.CourseId">Review this course</a>
     <a asp-action="Index">My learning</a>
 </div>

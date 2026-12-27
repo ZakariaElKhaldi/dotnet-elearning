@@ -1,0 +1,43 @@
+@model Discussion
+@{ ViewData["Title"] = "Discussion"; var id = Model.Course.Id; }
+<div class="row intro">
+    <h1>@Model.Course.Title</h1>
+    <a asp-controller='@(Model.Staff ? "Studio" : "Learning")' asp-action='@(Model.Staff ? "Build" : "Play")' asp-route-id="@id">Back to course</a>
+</div>
+@if (Model.Single)
+{
+    <a asp-action="Discuss" asp-route-id="@id">All discussions</a>
+}
+else
+{
+    <form class="stack" method="post" asp-action="Post" asp-route-id="@id">
+        <label class="wide">@(Model.Staff ? "Class announcement" : "Ask the class")<textarea name="body" required maxlength="1500" rows="3"></textarea></label>
+        <div class="actions"><button class="el-action">@(Model.Staff ? "Announce" : "Post question")</button><small>Visible to the class with your first name.</small></div>
+    </form>
+}
+@if (Model.Single && Model.Posts.Count == 0) { <p>Post removed.</p> }
+@foreach (var post in Model.Posts.Take(20))
+{
+    <section class="panel stack">
+        <span class="label">@(post.Announcement ? "Announcement" : "Question") · @post.User.FirstName · @post.CreatedAt.ToString("dd MMM yyyy")</span>
+        <p class="post">@post.Body</p>
+        @if (post.Reply != null)
+        {
+            <div class="hint"><strong>Course team</strong><p class="post">@post.Reply</p></div>
+        }
+        else if (Model.Staff && !post.Announcement)
+        {
+            <form method="post" asp-action="Post" asp-route-id="@id" asp-route-replyTo="@post.Id" class="stack wide">
+                <label class="wide">Answer<textarea required name="body" maxlength="1500"></textarea></label>
+                <button class="outline">Reply</button>
+            </form>
+        }
+        @if (Model.Staff || post.UserId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+        {
+            <form method="post" asp-action="Remove" asp-route-id="@id" asp-route-post="@post.Id" data-confirm="Remove this post and its reply?">
+                <button class="danger">Remove post</button>
+            </form>
+        }
+    </section>
+}
+@if (Model.Posts.Count > 20) { <a asp-action="Discuss" asp-route-id="@id" asp-route-before="@Model.Posts[19].Id">Older posts →</a> }

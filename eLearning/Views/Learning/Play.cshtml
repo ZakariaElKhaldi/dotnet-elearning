@@ -96,6 +96,10 @@
                 }
             }
         }
+        @if (!Model.Preview)
+        {
+            <a asp-controller="Community" asp-action="Discuss" asp-route-id="@course.Id">Class discussion</a>
+        }
         <div class="row wide">
             @if (index > 0)
             {

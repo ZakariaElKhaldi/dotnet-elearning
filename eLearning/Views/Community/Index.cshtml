@@ -1,0 +1,20 @@
+@model List<Notification>
+@{ ViewData["Title"] = "Inbox"; }
+<div class="row intro">
+    <h1>Inbox</h1>
+    @if (Model.Any(n => !n.Read))
+    {
+        <form method="post" asp-action="Read" asp-route-through="@Model[0].Id">
+            <button class="outline">Mark all as read</button>
+        </form>
+    }
+</div>
+@if (!Model.Any()) { <p>No updates yet.</p> }
+@foreach (var item in Model.Take(20))
+{
+    <div class="entry row">
+        <a href="@item.Path">@if (!item.Read) { <span class="label">New · </span> }@item.Message</a>
+        <small>@item.CreatedAt.ToString("dd MMM yyyy · HH:mm") UTC</small>
+    </div>
+}
+@if (Model.Count > 20) { <a asp-action="Index" asp-route-before="@Model[19].Id">Older updates →</a> }

@@ -5,6 +5,7 @@
     var days = Enumerable.Range(0, 7).Select(i => first.AddDays(i)).ToList();
     var active = Model.Courses.Where(c => c.Certificate == null).ToList();
     var completed = Model.Courses.Count - active.Count;
+    var studied = days.Count(Model.Activity.Contains);
     var tabs = new[] { ("active", "In progress"), ("saved", "Saved"), ("recent", "Recent"), ("finished", "Completed") };
 }
 <div class="row intro">
@@ -30,7 +31,7 @@
         }
     </section>
     <section class="panel habit">
-        <div class="row"><strong>This week</strong><span>@days.Count(Model.Activity.Contains) / @Model.Goal days</span></div>
+        <div class="row"><strong>This week</strong><span>@studied / @Model.Goal days</span></div>
         <div class="week">
             @foreach (var day in days)
             {
@@ -42,6 +43,14 @@
             }
         </div>
         <p>@Model.Streak day streak · @completed @(completed == 1 ? "certificate" : "certificates")</p>
+        @if (studied >= Model.Goal || Model.Streak >= 7 || completed > 0)
+        {
+            <div class="badges">
+                @if (studied >= Model.Goal) { <span>★ Goal reached</span> }
+                @if (Model.Streak >= 7) { <span>★ Seven days</span> }
+                @if (completed > 0) { <span>★ Graduate</span> }
+            </div>
+        }
         <details>
             <summary>Weekly goal</summary>
             <form class="actions" asp-action="Goal" method="post">
@@ -49,6 +58,10 @@
                 <button class="outline">Update</button>
             </form>
             <small>Complete a lesson or pass a quiz to count a day (UTC).</small>
+            <form class="actions" asp-action="Reminder" method="get">
+                <label>Daily reminder<input name="time" type="time" value="18:00" required /></label>
+                <button class="outline">Add to calendar</button>
+            </form>
         </details>
     </section>
 </div>
