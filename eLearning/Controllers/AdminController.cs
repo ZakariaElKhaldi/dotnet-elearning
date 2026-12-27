@@ -13,7 +13,8 @@ namespace eLearning.Controllers;
 public class AdminController(ApplicationDbContext db, UserManager<User> users, Curriculum curriculum) : PlatformController
 {
     [HttpGet]
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, string? filter, CourseStatus? status,
+        int memberPage = 1, int coursePage = 1)
     {
         var query = db.Users.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
@@ -21,15 +22,27 @@ public class AdminController(ApplicationDbContext db, UserManager<User> users, C
             var term = search.Trim().ToUpperInvariant();
             query = query.Where(u => u.NormalizedEmail!.Contains(term));
         }
-        var members = await query.OrderByDescending(u => u.Id).Take(50)
+        const int pageSize = 20;
+        var memberCount = await query.CountAsync();
+        memberPage = Math.Clamp(memberPage, 1, Math.Max(1, (memberCount + pageSize - 1) / pageSize));
+        var members = await query.OrderByDescending(u => u.Id).Skip((memberPage - 1) * pageSize).Take(pageSize)
             .Select(u => new Member(u.Id, u.FirstName + " " + u.LastName, u.Email!,
                 (from link in db.UserRoles join role in db.Roles on link.RoleId equals role.Id
                  where link.UserId == u.Id select role.Name!).ToList(),
                 u.LockoutEnabled && u.LockoutEnd > DateTimeOffset.UtcNow)).ToListAsync();
-        return View(new AdminDashboard(await db.Users.CountAsync(), await db.Enrollments.CountAsync(),
-            await curriculum.Courses.Where(c => c.Status != CourseStatus.Draft)
-                .OrderByDescending(c => c.Status == CourseStatus.PendingApproval).ThenByDescending(c => c.Id).ToListAsync(),
-            await db.Categories.OrderBy(c => c.Name).ToListAsync(), members, search));
+        var courses = curriculum.Courses.Where(c => c.Status != CourseStatus.Draft);
+        if (!string.IsNullOrWhiteSpace(filter))
+            courses = courses.Where(c => c.Title.ToLower().Contains(filter.Trim().ToLower()));
+        if (status != null) courses = courses.Where(c => c.Status == status);
+        var courseCount = await courses.CountAsync();
+        coursePage = Math.Clamp(coursePage, 1, Math.Max(1, (courseCount + pageSize - 1) / pageSize));
+        var results = await courses.OrderByDescending(c => c.Status == CourseStatus.PendingApproval)
+            .ThenByDescending(c => c.Id).Skip((coursePage - 1) * pageSize).Take(pageSize).ToListAsync();
+        return View(new AdminDashboard(await db.Users.CountAsync(),
+            await db.Enrollments.CountAsync(e => e.Status != EnrollmentStatus.Cancelled), results,
+            await db.Categories.OrderBy(c => c.Name).ToListAsync(), members, search, memberPage, memberCount,
+            coursePage, courseCount, filter, status, await db.Courses.CountAsync(c => c.Status == CourseStatus.Published),
+            await db.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Completed)));
     }
 
     [HttpPost]
@@ -84,7 +97,7 @@ public class AdminController(ApplicationDbContext db, UserManager<User> users, C
     }
 
     [HttpPost, CourseWrite]
-    public async Task<IActionResult> Moderate(int id, string decision)
+    public async Task<IActionResult> Moderate(int id, string decision, string? feedback)
     {
         var course = await db.Courses.FindAsync(id);
         if (course == null) return NotFound();
@@ -107,6 +120,9 @@ public class AdminController(ApplicationDbContext db, UserManager<User> users, C
             if (original == null) return Notice("The original course is no longer published.", nameof(Index));
             original.Status = CourseStatus.Archived;
         }
+        if (decision == "return" && (string.IsNullOrWhiteSpace(feedback) || feedback.Length > 1000))
+            return Notice("Include a reason for returning the course.", nameof(Index));
+        course.Feedback = decision == "return" ? feedback!.Trim() : null;
         course.Status = next.Value;
         await db.SaveChangesAsync();
         return Notice("Course status updated.", nameof(Index));

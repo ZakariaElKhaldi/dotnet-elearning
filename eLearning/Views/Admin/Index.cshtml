@@ -1,11 +1,20 @@
 @model AdminDashboard
 @{ ViewData["Title"] = "Administration"; }
 <div class="intro">
-    <span class="label">@Model.UserCount accounts · @Model.EnrollmentCount enrollments · @Model.Courses.Count(c => c.Status == CourseStatus.Published) published</span>
+    <span class="label">@Model.UserCount accounts · @Model.EnrollmentCount enrollments · @Model.Published published · @Model.Completed completions</span>
     <h1>Administration</h1>
 </div>
 <h2>Course moderation</h2>
-<p>Archived courses leave the library. Existing students keep their access.</p>
+<form method="get" class="actions">
+    <input asp-for="Filter" aria-label="Course title" placeholder="Course title" type="search" />
+    <select asp-for="Status" aria-label="Course status">
+        <option value="">All statuses</option>
+        <option value="PendingApproval">In review</option><option value="Published">Published</option>
+        <option value="Rejected">Returned</option><option value="Archived">Archived</option>
+    </select>
+    <button class="outline">Filter</button>
+</form>
+@if (Model.CourseCount == 0) { <p>No matching courses.</p> }
 @foreach (var course in Model.Courses)
 {
     <section class="entry row">
@@ -17,13 +26,21 @@
             @if (course.Status == CourseStatus.PendingApproval)
             {
                 <button class="el-action" name="decision" value="approve">Publish</button>
-                <button class="outline" name="decision" value="return">Return for edits</button>
+                <details>
+                    <summary>Return for edits</summary>
+                    <label>Feedback<textarea name="feedback" maxlength="1000"></textarea></label>
+                    <button class="outline" name="decision" value="return">Send feedback</button>
+                </details>
             }
             @if (course.Status == CourseStatus.Published) { <button class="outline" name="decision" value="archive">Archive</button> }
             @if (course.Status == CourseStatus.Archived) { <button class="outline" name="decision" value="restore">Restore</button> }
         </form>
     </section>
 }
+<div class="actions">
+    @if (Model.CoursePage > 1) { <a asp-route-coursePage="@(Model.CoursePage - 1)" asp-route-filter="@Model.Filter" asp-route-status="@Model.Status">← Previous</a> }
+    @if (Model.CoursePage * 20 < Model.CourseCount) { <a asp-route-coursePage="@(Model.CoursePage + 1)" asp-route-filter="@Model.Filter" asp-route-status="@Model.Status">Next →</a> }
+</div>
 <h2>Categories</h2>
 <form class="actions" asp-action="Category" method="post">
     <input name="name" aria-label="New category" placeholder="New category" required maxlength="80" />
@@ -39,12 +56,13 @@
         </form>
     }
 </details>
-<h2>Member access</h2>
-<p>Search accounts by email. Verify the account owner before granting access. Up to 50 matches appear here.</p>
-<form class="actions" method="get">
+<h2 id="members">Member access</h2>
+
+<form class="actions" method="get" action="#members">
     <input asp-for="Search" type="search" aria-label="Account email" placeholder="Account email" />
     <button class="outline">Find member</button>
 </form>
+@if (Model.MemberCount == 0) { <p>No matching accounts.</p> }
 @foreach (var member in Model.Members)
 {
     var teacher = member.Roles.Contains("Teacher");
@@ -63,3 +81,7 @@
         }
     </div>
 }
+<div class="actions">
+    @if (Model.MemberPage > 1) { <a asp-route-memberPage="@(Model.MemberPage - 1)" asp-route-search="@Model.Search" asp-fragment="members">← Previous</a> }
+    @if (Model.MemberPage * 20 < Model.MemberCount) { <a asp-route-memberPage="@(Model.MemberPage + 1)" asp-route-search="@Model.Search" asp-fragment="members">Next →</a> }
+</div>
