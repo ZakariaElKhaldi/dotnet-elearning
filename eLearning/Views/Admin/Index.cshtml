@@ -10,6 +10,7 @@
 {
     <section class="entry row">
         <div><span class="label">@course.Status</span><br />
+        @if (course.ReplacesId != null && course.Status == CourseStatus.PendingApproval) { <p>Publishing archives course #@course.ReplacesId.</p> }
         <a asp-controller="Studio" asp-action="Build" asp-route-id="@course.Id">@course.Title</a>
         <p>@course.Teacher?.FirstName @course.Teacher?.LastName</p></div>
         <form class="actions" method="post" asp-action="Moderate" asp-route-id="@course.Id">

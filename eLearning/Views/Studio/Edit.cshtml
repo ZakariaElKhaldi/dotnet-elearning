@@ -1,10 +1,11 @@
 @model CourseFormViewModel
 @{ ViewData["Title"] = "Course details"; }
-<form method="post" class="editor stack">
+<form method="post" enctype="multipart/form-data" class="editor stack" data-draft>
     <span class="label">Teaching</span><h1>Course details</h1>
     <div asp-validation-summary="All" role="alert"></div>
     <label>Title<input asp-for="Title" required maxlength="120" /></label>
     <label>Description<textarea asp-for="Description" rows="5" required maxlength="3000"></textarea></label>
+    <label>Course cover · JPEG or PNG, up to 4 MB<input type="file" asp-for="Cover" accept="image/jpeg,image/png" /></label>
     <label>Level<select asp-for="Level" asp-items="Html.GetEnumSelectList<CourseLevel>()"></select></label>
     <label>Category<select asp-for="CategoryId" asp-items='new SelectList(Model.Categories, "Id", "Name")' required><option value="">Choose category</option></select></label>
     @if (Model.Categories.Count == 0) { <p>An administrator needs to create the first category.</p> }

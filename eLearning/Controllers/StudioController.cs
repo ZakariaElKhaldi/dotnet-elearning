@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace eLearning.Controllers;
 
 [Authorize(Roles = "Teacher,Admin")]
-public class StudioController(ApplicationDbContext db, Curriculum curriculum, Assessment assessment) : PlatformController
+public class StudioController(ApplicationDbContext db, Curriculum curriculum, Assessment assessment,
+    CourseMedia media, CourseCopies copies) : PlatformController
 {
     private IQueryable<Course> Owned => db.Courses.Where(c => c.TeacherId == UserId);
     private IQueryable<Course> Editable => Owned.Where(c =>
@@ -73,6 +74,9 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
         if (input.Categories.All(c => c.Id != input.CategoryId))
             ModelState.AddModelError(nameof(input.CategoryId), "Choose an existing category.");
         if (!ModelState.IsValid) return View(input);
+        var cover = await media.StoreAsync(input.Cover, MediaKind.Cover, ModelState);
+        if (!ModelState.IsValid) return View(input);
+        course.ThumbnailUrl = cover ?? course.ThumbnailUrl;
         course.Title = input.Title.Trim();
         course.Description = input.Description.Trim();
         course.Level = input.Level;
@@ -136,7 +140,11 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
         return lesson == null ? NotFound() : View(new LessonFormViewModel
         {
             Title = lesson.Title, OrderIndex = lesson.OrderIndex, Content = lesson.Content,
-            VideoUrl = lesson.VideoUrl, AttachmentUrl = lesson.AttachmentUrl, DurationMinutes = lesson.DurationMinutes
+            HasVideo = ExistingUpload(lesson.VideoUrl) != null,
+            HasResource = ExistingUpload(lesson.AttachmentUrl) != null,
+            VideoUrl = ExistingUpload(lesson.VideoUrl) == null ? lesson.VideoUrl : null,
+            AttachmentUrl = ExistingUpload(lesson.AttachmentUrl) == null ? lesson.AttachmentUrl : null,
+            DurationMinutes = lesson.DurationMinutes
         });
     }
 
@@ -144,14 +152,22 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
     public async Task<IActionResult> Lesson(int id, int chapterId, LessonFormViewModel input, int item = 0)
     {
         if (!await CanEditChapter(id, chapterId)) return NotFound();
-        if (!ModelState.IsValid) return View(input);
         var lesson = item == 0 ? new Lesson { ChapterId = chapterId, Title = "" }
             : await db.Lessons.SingleOrDefaultAsync(l => l.ChapterId == chapterId && l.Id == item);
         if (lesson == null) return NotFound();
+        input.HasVideo = ExistingUpload(lesson.VideoUrl) != null;
+        input.HasResource = ExistingUpload(lesson.AttachmentUrl) != null;
+        if (!ModelState.IsValid) return View(input);
+        var video = await media.StoreAsync(input.Video, MediaKind.Video, ModelState);
+        var resource = await media.StoreAsync(input.Resource, MediaKind.Document, ModelState);
+        lesson.VideoUrl = video ?? input.VideoUrl ?? (input.RemoveVideo ? null : ExistingUpload(lesson.VideoUrl));
+        lesson.AttachmentUrl = resource ?? input.AttachmentUrl ??
+            (input.RemoveResource ? null : ExistingUpload(lesson.AttachmentUrl));
+        if (string.IsNullOrWhiteSpace(input.Content) && lesson.VideoUrl == null)
+            ModelState.AddModelError("", "Add lesson text or a video.");
+        if (!ModelState.IsValid) return View(input);
         lesson.Title = input.Title.Trim();
         lesson.Content = input.Content?.Trim();
-        lesson.VideoUrl = input.VideoUrl;
-        lesson.AttachmentUrl = input.AttachmentUrl;
         lesson.DurationMinutes = input.DurationMinutes;
         var siblings = await db.Lessons.Where(l => l.ChapterId == chapterId && l.Id != item)
             .OrderBy(l => l.OrderIndex).ThenBy(l => l.Id).ToListAsync();
@@ -212,6 +228,78 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
             _ => 0
         };
         return deleted == 0 ? NotFound() : RedirectToAction(nameof(Build), new { id });
+    }
+
+    private static string? ExistingUpload(string? url) =>
+        url?.StartsWith("/Media/Read/", StringComparison.Ordinal) == true ? url : null;
+
+    [HttpGet]
+    public async Task<IActionResult> Preview(int id, int? lessonId, int? quizId)
+    {
+        var course = await Owned.SingleOrDefaultAsync(c => c.Id == id);
+        if (course == null) return NotFound();
+        var outline = await curriculum.LoadAsync(course);
+        var step = lessonId == null && quizId == null ? outline.Steps.FirstOrDefault()
+            : outline.Steps.SingleOrDefault(s => s.LessonId == lessonId && s.QuizId == quizId);
+        if (step == null) return NotFound();
+        var lesson = outline.Sections.SelectMany(s => s.Lessons).SingleOrDefault(l => l.Id == step.LessonId);
+        var quiz = outline.Sections.SelectMany(s => s.Quizzes).SingleOrDefault(q => q.Id == step.QuizId);
+        return View("~/Views/Learning/Play.cshtml", new Player(outline, new Progress([], []), step,
+            lesson, quiz, quiz == null ? [] : await assessment.QuestionsAsync(quiz.Id),
+            [], null, null, 0, null, [], true));
+    }
+
+    [HttpPost, CourseWrite]
+    public async Task<IActionResult> Copy(int id, bool revision = false)
+    {
+        var course = await Owned.SingleOrDefaultAsync(c => c.Id == id);
+        if (course == null) return NotFound();
+        if (revision && course.Status != CourseStatus.Published) return BadRequest();
+        if (revision && await db.Courses.AnyAsync(c => c.ReplacesId == id &&
+            (c.Status == CourseStatus.Draft || c.Status == CourseStatus.Rejected || c.Status == CourseStatus.PendingApproval)))
+            return Notice("A revision is already in progress.", nameof(Index));
+        var draft = await copies.DraftAsync(course, revision);
+        return RedirectToAction(nameof(Build), new { id = draft.Id });
+    }
+
+    [HttpPost, CourseWrite]
+    public async Task<IActionResult> CopyLesson(int id, int item)
+    {
+        if (!await Editable.AnyAsync(c => c.Id == id)) return NotFound();
+        var source = await db.Lessons.Include(l => l.Chapter)
+            .SingleOrDefaultAsync(l => l.Id == item && l.Chapter.CourseId == id);
+        if (source == null) return NotFound();
+        var copy = CourseCopies.CopyLesson(source, source.Chapter);
+        copy.Title = "Copy of " + copy.Title[..Math.Min(112, copy.Title.Length)];
+        copy.OrderIndex = 1 + await db.Lessons.Where(l => l.ChapterId == source.ChapterId).MaxAsync(l => l.OrderIndex);
+        db.Lessons.Add(copy);
+        return await SaveAsync(id);
+    }
+
+    [HttpPost, CourseWrite]
+    public async Task<IActionResult> Move(int id, int chapterId, int item, int position)
+    {
+        if (!await Editable.AnyAsync(c => c.Id == id) || position < 1) return NotFound();
+        if (chapterId == 0)
+        {
+            var chapters = await db.Chapters.Where(c => c.CourseId == id).OrderBy(c => c.OrderIndex).ThenBy(c => c.Id).ToListAsync();
+            var chapter = chapters.FirstOrDefault(c => c.Id == item);
+            if (chapter == null || position > chapters.Count) return BadRequest();
+            chapters.Remove(chapter);
+            chapters.Insert(position - 1, chapter);
+            for (int i = 0; i < chapters.Count; i++) chapters[i].OrderIndex = i + 1;
+        }
+        else
+        {
+            var lessons = await db.Lessons.Where(l => l.ChapterId == chapterId && l.Chapter.CourseId == id)
+                .OrderBy(l => l.OrderIndex).ThenBy(l => l.Id).ToListAsync();
+            var lesson = lessons.FirstOrDefault(l => l.Id == item);
+            if (lesson == null || position > lessons.Count) return BadRequest();
+            lessons.Remove(lesson);
+            lessons.Insert(position - 1, lesson);
+            for (int i = 0; i < lessons.Count; i++) lessons[i].OrderIndex = i + 1;
+        }
+        return await SaveAsync(id);
     }
 
     private async Task<IActionResult> SaveAsync(int id)

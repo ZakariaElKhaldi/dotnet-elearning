@@ -19,6 +19,8 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<Curriculum>();
 builder.Services.AddScoped<StudentHome>();
+builder.Services.AddScoped<CourseMedia>();
+builder.Services.AddScoped<CourseCopies>();
 builder.Services.AddScoped<Assessment>();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));

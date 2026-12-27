@@ -13,6 +13,7 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<int>, i
     {
     }
 
+    public DbSet<Upload> Uploads => Set<Upload>();
     public DbSet<StudyRecord> StudyRecords => Set<StudyRecord>();
     public DbSet<CoursePost> CoursePosts => Set<CoursePost>();
     public DbSet<Notification> Notifications => Set<Notification>();

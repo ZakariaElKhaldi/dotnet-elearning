@@ -7,7 +7,21 @@
 <div class="stack intro">
     <span class="label">@course.Status · @course.Category?.Name · @course.Level</span>
     <h1>@course.Title</h1>
-    <p>@course.Description</p>
+    @if (course.Feedback != null && course.Status == CourseStatus.Rejected)
+    {
+        <p class="hint">@course.Feedback</p>
+    }
+    @if (course.TeacherId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+    {
+        <div class="actions">
+            @if (Model.Outline.Steps.Any()) { <a class="outline" asp-action="Preview" asp-route-id="@id">Preview</a> }
+            <form method="post" asp-action="Copy" asp-route-id="@id"><button>Duplicate course</button></form>
+            @if (course.Status == CourseStatus.Published)
+            {
+                <form method="post" asp-action="Copy" asp-route-id="@id" asp-route-revision="true"><button>New version</button></form>
+            }
+        </div>
+    }
     @if (Model.CanEdit)
     {
         <div class="actions">
@@ -20,12 +34,13 @@
 @foreach (var section in Model.Outline.Sections)
 {
     var chapterId = section.Chapter.Id;
-    <section class="panel">
+    <section class="panel" data-group="0" data-item="@chapterId">
         <div class="row">
             <h2>@(section.Chapter.Title)</h2>
             @if (Model.CanEdit)
             {
                 <div class="actions">
+                    <partial name="_Move" model="(id, 0, chapterId, Model.Outline.Sections.IndexOf(section), Model.Outline.Sections.Count)" />
                     <a asp-action="Chapter" asp-route-id="@id" asp-route-item="@chapterId">Edit chapter</a>
                     <partial name="_Delete" model='(id, "chapter", chapterId)' />
                 </div>
@@ -33,14 +48,16 @@
         </div>
         @foreach (var lesson in section.Lessons)
         {
-            <details class="entry">
+            <details class="entry" data-group="@chapterId" data-item="@lesson.Id">
                 <summary>@lesson.Title · @lesson.DurationMinutes min</summary>
-                <p class="prose">@lesson.Content</p>
+                <div class="prose">@eLearning.Services.LessonText.Render(lesson.Content)</div>
                 @if (lesson.VideoUrl != null) { <a href="@lesson.VideoUrl" rel="noreferrer">Video ↗</a> }
                 @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Resource ↗</a> }
                 @if (Model.CanEdit)
                 {
                     <div class="actions">
+                        <partial name="_Move" model="(id, chapterId, lesson.Id, section.Lessons.IndexOf(lesson), section.Lessons.Count)" />
+                        <form method="post" asp-action="CopyLesson" asp-route-id="@id" asp-route-item="@lesson.Id"><button>Duplicate lesson</button></form>
                         <a asp-action="Lesson" asp-route-id="@id" asp-route-chapterId="@chapterId" asp-route-item="@lesson.Id">Edit lesson</a>
                         <partial name="_Delete" model='(id, "lesson", lesson.Id)' />
                     </div>
@@ -84,7 +101,11 @@
 @if (Model.CanEdit)
 {
     <form asp-action="RequestReview" asp-route-id="@id" method="post" class="stack">
-        <p>Each chapter needs a lesson. Submitting locks the curriculum for review. Published courses stay fixed for enrolled students.</p>
+        <div class="actions">
+            <span>@(Model.Outline.Sections.Count > 0 ? "✓" : "○") Add a chapter</span>
+            <span>@(Model.Outline.Ready ? "✓" : "○") Add a lesson to every chapter</span>
+        </div>
+        @if (course.ReplacesId != null) { <p>Approval archives the previous version for new students.</p> }
         <button class="el-action" disabled="@(!Model.Outline.Ready)">Submit for review</button>
     </form>
 }

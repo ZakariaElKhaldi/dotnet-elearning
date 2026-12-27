@@ -1,6 +1,6 @@
 @model LessonFormViewModel
 @{ ViewData["Title"] = "Lesson"; }
-<form method="post" class="editor stack">
+<form method="post" enctype="multipart/form-data" class="editor stack" data-draft>
     <span class="label">Course builder</span><h1>Lesson</h1>
     <div asp-validation-summary="All" role="alert"></div>
     <label>Title<input asp-for="Title" required maxlength="120" /></label>
@@ -8,9 +8,18 @@
         <label>Position<input asp-for="OrderIndex" min="1" required /></label>
         <label>Minutes<input asp-for="DurationMinutes" min="1" max="1440" required /></label>
     </div>
+    <div class="toolbar" role="group" aria-label="Formatting">
+        <button type="button" data-format="**"><b>Bold</b></button>
+        <button type="button" data-format="*"><em>Italic</em></button>
+        <button type="button" data-format="## ">Heading</button>
+        <button type="button" data-format="- ">List</button>
+    </div>
     <label>Lesson text<textarea asp-for="Content" rows="10" maxlength="40000"></textarea></label>
     <label>Video URL<input asp-for="VideoUrl" type="url" placeholder="https://…" /></label>
-    <small>Use a direct HTTPS video file that your browser can play, such as an MP4.</small>
+    <label>Or upload an MP4 · up to 20 MB<input type="file" asp-for="Video" accept="video/mp4" /></label>
+    @if (Model.HasVideo) { <label class="choice"><input asp-for="RemoveVideo" />Remove previous upload</label> }
     <label>Resource URL<input asp-for="AttachmentUrl" type="url" placeholder="https://…" /></label>
+    <label>Or upload a PDF · up to 4 MB<input type="file" asp-for="Resource" accept="application/pdf" /></label>
+    @if (Model.HasResource) { <label class="choice"><input asp-for="RemoveResource" />Remove previous upload</label> }
     <div class="actions"><button class="el-action">Save lesson</button><a asp-action="Build" asp-route-id="@ViewContext.RouteData.Values["id"]">Cancel</a></div>
 </form>
