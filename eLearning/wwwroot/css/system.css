@@ -1,0 +1,80 @@
+@font-face {
+    font-family: Fraunces;
+    src: url("../fonts/fraunces-regular.ttf") format("truetype");
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: Fraunces;
+    src: url("../fonts/fraunces-italic.ttf") format("truetype");
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+:root {
+    --el-paper: #fffbf1;
+    --el-pine: #103f36;
+    --el-slate: #415b54;
+    --el-rust: #b6401c;
+    --el-sun: #ff8347;
+    --el-rule: #d6ded2;
+    --el-display: Fraunces, Georgia, serif;
+    --el-body: "Plus Jakarta Sans", sans-serif;
+    --el-radius: 20px;
+    --el-gap: clamp(16px, 2vw, 32px);
+    --el-section: clamp(48px, 6vw, 96px);
+}
+.el-page, .el-page * { box-sizing: border-box; }
+.el-page {
+    margin: 0;
+    background: var(--el-paper);
+    color: var(--el-pine);
+    font: 500 1rem/1.6 var(--el-body);
+}
+.el-page :where(button, input) { font: inherit; color: inherit; }
+.el-page :where(button, summary) { cursor: pointer; }
+.el-page :where(a) { color: inherit; text-underline-offset: 4px; }
+.el-page :where(button) { background: none; border: none; padding: 0; }
+.el-page :where(h1,h2,h3,p) { margin: 0; }
+.el-page :where(h1,h2) { font: 500 clamp(2.3rem, 4vw, 4rem)/1 var(--el-display); letter-spacing: -.05em; }
+.el-page :where(p) { color: var(--el-slate); max-width: 65ch; }
+.el-page :focus-visible {
+    outline: 3px solid var(--el-rust);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--el-paper);
+}
+.el-wrap { width: min(86%, 1280px); margin-inline: auto; }
+.el-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    background: var(--el-pine);
+    color: var(--el-paper);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .18s ease;
+}
+.el-action:hover { background: #226254; }
+.el-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 680px) { .el-wrap { width: 90%; } }
+@media (prefers-reduced-motion: reduce) {
+    .el-page * { transition: none !important; animation: none !important; }
+}
