@@ -1,11 +1,11 @@
 @model QuizFormViewModel
 @{ ViewData["Title"] = "Quiz"; }
 <form method="post" class="editor stack" data-draft id="quiz">
-    <span class="label">Course builder</span><h1>Quiz</h1>
+    <h1>Quiz</h1>
     <div asp-validation-summary="All" role="alert"></div>
     <label>Title<input asp-for="Title" maxlength="120" required /></label>
     <label>Passing score (%)<input asp-for="PassingScore" min="1" max="100" required /></label>
-    <p>Choose one correct answer per question. Each question is worth one point.</p>
+    <p>Select the correct answer for each question.</p>
     <div id="questions" class="stack wide">
         @for (int i = 0; i < Model.Questions.Count; i++)
         {

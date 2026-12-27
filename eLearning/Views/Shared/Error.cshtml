@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Something went wrong"; }
 <div class="stack">
     <h1>Something went wrong</h1>
-    <p>Try again in a moment. If the problem continues, include the request ID when contacting support.</p>
+    <p>Try again or share this request ID with support.</p>
     @if (Model.ShowRequestId) { <small>Request ID · @Model.RequestId</small> }
     <a asp-controller="Home" asp-action="Index">Return home</a>
 </div>

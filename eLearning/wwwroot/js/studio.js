@@ -86,7 +86,7 @@ function enableRecovery(editor, key) {
         if (restoring) return;
         restore.hidden = true;
         const sizes = [...editor.querySelectorAll("#questions fieldset")].map(x => x.querySelectorAll(".choice").length);
-        const files = !!editor.querySelector('input[type=file]:valid') && [...editor.querySelectorAll('[type=file]')].some(x => x.files.length);
+        const files = [...editor.querySelectorAll('[type=file]')].some(x => x.files.length);
         const values = {};
         for (const x of fields()) {
             if (x.type === "radio" && !x.checked) values[x.name] ??= null;

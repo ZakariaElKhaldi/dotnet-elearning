@@ -122,3 +122,21 @@
     .workspace .tools { gap:3px }
     .workspace .links a { font-size:.66rem }
 }
+
+.platform main > h2 { margin: 36px 0 18px }
+.platform main > h2:first-child { margin-top:0 }
+.platform .tabs { padding:0; margin:28px 0 20px; gap:clamp(12px,2vw,24px) }
+.platform .tabs + .grid:empty { display:none }
+.markdown { white-space:normal }
+.markdown :is(h1,h2,h3) { margin-block:.8em .3em; font-size:1.55rem }
+.markdown pre { padding:14px; background:var(--wash); border-radius:10px }
+.platform form.move { display:flex }
+.platform .choice input[type=checkbox] { flex:none; width:20px; height:20px }
+.platform input[type=file] { padding:10px; font-size:.9rem }
+.toolbar { padding:6px 14px; background:var(--wash); border-radius:14px; gap:14px }
+.editor .toolbar + label { margin-top:-8px }
+@media (max-width:390px) {
+    .platform .tabs { gap:10px; justify-content:space-between }
+    .tabs a { font-size:clamp(.72rem,3.2vw,.82rem) }
+    .habit { padding:16px }
+}

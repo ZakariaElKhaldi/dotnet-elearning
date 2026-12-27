@@ -52,7 +52,7 @@ public class CommunityController(ApplicationDbContext db) : PlatformController
         return View(new Discussion(course, CanManage(course), posts, post.HasValue));
     }
 
-    [HttpPost, CourseWrite]
+    [HttpPost, CourseWrite, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("posting")]
     public async Task<IActionResult> Post(int id, string body, int? replyTo)
     {
         var course = await AccessibleAsync(id);

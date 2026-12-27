@@ -1,0 +1,26 @@
+name: Platform checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: dotnet restore -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated browser checks
+        run: |
+          export CHROMIUM="$(node -p 'require("playwright").chromium.executablePath()')"
+          bash tests/run.sh

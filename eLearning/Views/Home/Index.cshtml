@@ -79,7 +79,7 @@
             <img class="scene" src="~/images/trail.webp" asp-append-version="true" width="2560" height="1216" fetchpriority="high" alt="" />
             <div class="el-wrap">
                 <h1 id="headline">Small steps.<br /><em>Big leaps.</em></h1>
-                <p>Explore full courses or try a short lesson on maps, stars and planning a hike.</p>
+                <p>Read a map, find the North Star, or plan a hike.</p>
                 <div class="actions">
                     @if (signedIn)
                     {
@@ -100,7 +100,6 @@
         </section>
         <section class="el-wrap section" id="lessons" aria-labelledby="lesson-title">
             <h2 id="lesson-title">Mini lessons</h2>
-            <p>Pick a topic and test yourself with one question.</p>
             <div class="cards">
                 @foreach (var lesson in lessons)
                 {
@@ -142,7 +141,7 @@
                     </div>
                     @if (lesson.Source != "")
                     {
-                        <a class="source" href="@lesson.Source">Further reading at @lesson.Credit</a>
+                        <a class="source" href="@lesson.Source">@lesson.Credit ↗</a>
                     }
                 </dialog>
             }
@@ -150,9 +149,9 @@
         <section class="el-wrap section split" id="tips">
             <h2>Study tips</h2>
             <ol>
-                <li><h3>Pick a question</h3><p>Try “How can I tell which trail is steeper?” A question gives you something specific to look for as you read.</p></li>
-                <li><h3>Explain it from memory</h3><p>Close the lesson. Sketch a steep hill and a gentle one using contour lines, then check your drawing.</p></li>
-                <li><h3>Come back tomorrow</h3><p>Look at a different map and choose a route. Say why you picked it before you check your notes.</p></li>
+                <li><h3>Pick a question</h3><p>Which of these two trails is steeper?</p></li>
+                <li><h3>Explain it from memory</h3><p>Sketch both slopes with contour lines. Check your map.</p></li>
+                <li><h3>Come back tomorrow</h3><p>Pick a route on a new map and explain your choice.</p></li>
             </ol>
         </section>
         <section class="el-wrap section split" id="faq">
@@ -160,15 +159,15 @@
             <div>
                 <details>
                     <summary>Do I need an account to try a lesson?</summary>
-                    <p>No. You can try all three <a href="#lessons">mini lessons</a> here. Your answers are cleared when you reopen a lesson.</p>
+                    <p>No. <a href="#lessons">Mini lessons</a> reset each time you open them.</p>
                 </details>
                 <details>
                     <summary>How do I create an account?</summary>
-                    <p>Open the <a asp-controller="Account" asp-action="SignUp">registration form</a>, enter your name and email, and choose a password. You’ll be signed in automatically.</p>
+                    <p><a asp-controller="Account" asp-action="SignUp">Sign up</a> with your name, email and a password.</p>
                 </details>
                 <details>
                     <summary>Can I use a different device?</summary>
-                    <p>Yes. <a asp-controller="Account" asp-action="SignIn">Sign in</a> with the same email and password on your phone, tablet, or computer.</p>
+                    <p><a asp-controller="Account" asp-action="SignIn">Sign in</a> on any device to resume your courses.</p>
                 </details>
             </div>
         </section>

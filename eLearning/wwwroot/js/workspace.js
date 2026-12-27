@@ -19,10 +19,11 @@ if (message) {
 const confirmation = document.querySelector("#confirm");
 document.addEventListener("submit", event => {
     const form = event.target;
-    if (form.method === "dialog" || event.defaultPrevented) return;
-    if (form.dataset.confirm && !form.dataset.approved) {
+    if (form.method === "get" || form.method === "dialog" || event.defaultPrevented) return;
+    const prompt = event.submitter?.dataset.confirm || form.dataset.confirm;
+    if (prompt && !form.dataset.approved) {
         event.preventDefault();
-        confirmation.querySelector("h2").textContent = form.dataset.confirm;
+        confirmation.querySelector("h2").textContent = prompt;
         confirmation.returnValue = "";
         confirmation.onclose = () => {
             if (confirmation.returnValue !== "yes") return;

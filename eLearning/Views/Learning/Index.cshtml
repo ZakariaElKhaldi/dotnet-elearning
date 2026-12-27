@@ -10,17 +10,15 @@
 }
 <div class="row intro">
     <h1>Hi, @Model.FirstName</h1>
-    <a class="outline" asp-controller="Courses" asp-action="Index">Browse courses →</a>
 </div>
 <div class="overview">
     <section class="resume stack">
         @if (active.FirstOrDefault() is StudentCourse next)
         {
             <partial name="_Cover" model="next.Course"/>
-            <span class="label">Continue learning</span>
             <h2>@next.Course.Title</h2>
             <progress aria-label="Course progress" value="@next.Finished" max="@next.Total"></progress>
-            <p>@next.Finished / @next.Total activities · @next.Minutes min of lessons left</p>
+            <p>@next.Finished / @next.Total @(next.Total == 1 ? "activity" : "activities") @(next.Minutes > 0 ? $"· {next.Minutes} min of lessons left" : "")</p>
             <a class="el-action" asp-action="Play" asp-route-id="@next.Course.Id">Continue →</a>
         }
         else
@@ -31,7 +29,7 @@
         }
     </section>
     <section class="panel habit">
-        <div class="row"><strong>This week</strong><span>@studied / @Model.Goal days</span></div>
+        <div class="row"><strong>This week</strong><span>@studied / @Model.Goal @(Model.Goal == 1 ? "day" : "days")</span></div>
         <div class="week">
             @foreach (var day in days)
             {
@@ -42,7 +40,7 @@
                 </div>
             }
         </div>
-        <p>@Model.Streak day streak · @completed @(completed == 1 ? "certificate" : "certificates")</p>
+        <p>@(Model.Streak == 0 ? "No streak yet" : $"{Model.Streak}-day streak") @(completed == 0 ? "" : $"· {completed} {(completed == 1 ? "certificate" : "certificates")}")</p>
         @if (studied >= Model.Goal || Model.Streak >= 7 || completed > 0)
         {
             <div class="badges">
@@ -74,7 +72,7 @@
 @if (Model.Tab is "active" or "finished")
 {
     <div class="grid">
-        @foreach (var item in Model.Courses.Where(c => (c.Certificate != null) == (Model.Tab == "finished")))
+        @foreach (var item in (Model.Tab == "active" ? active.Skip(1) : Model.Courses.Where(c => c.Certificate != null)))
         {
             <article class="tile stack">
                 <partial name="_Cover" model="item.Course"/>

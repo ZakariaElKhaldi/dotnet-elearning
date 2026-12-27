@@ -55,3 +55,4 @@ small { display: block; margin-top: 7px; }
 [data-theme=dark] .el-page main, [data-theme=dark] .el-page input,
 [data-theme=dark] .el-page .password button { background:var(--surface); }
 [data-theme=dark] .el-page form > button:not(.google) { color:var(--el-paper); }
+[data-theme=dark] .el-page form > button:not(.google):hover { background:#b9ddad; }

@@ -10,6 +10,12 @@ public class Course
     public int? ReplacesId { get; set; }
     public CourseLevel Level { get; set; }
     public CourseStatus Status { get; set; }
+    public string StatusLabel => Status switch
+    {
+        CourseStatus.PendingApproval => "In review",
+        CourseStatus.Rejected => "Edits requested",
+        _ => Status.ToString()
+    };
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
     public int? TeacherId { get; set; }

@@ -5,7 +5,7 @@
     ViewData["Title"] = course.Title;
 }
 <div class="stack intro">
-    <span class="label">@course.Status · @course.Category?.Name · @course.Level</span>
+    <span class="label">@course.StatusLabel · @course.Category?.Name · @course.Level</span>
     <h1>@course.Title</h1>
     @if (course.Feedback != null && course.Status == CourseStatus.Rejected)
     {
@@ -54,7 +54,7 @@
         {
             <details class="entry" data-group="@chapterId" data-item="@lesson.Id">
                 <summary>@lesson.Title · @lesson.DurationMinutes min</summary>
-                <div class="prose">@eLearning.Services.LessonText.Render(lesson.Content)</div>
+                <div class="prose markdown">@eLearning.Services.LessonText.Render(lesson.Content)</div>
                 @if (lesson.VideoUrl != null) { <a href="@lesson.VideoUrl" rel="noreferrer">Video ↗</a> }
                 @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Resource ↗</a> }
                 @if (Model.CanEdit)
@@ -105,10 +105,10 @@
 @if (Model.CanEdit)
 {
     <form asp-action="RequestReview" asp-route-id="@id" method="post" class="stack">
-        <div class="actions">
-            <span>@(Model.Outline.Sections.Count > 0 ? "✓" : "○") Add a chapter</span>
-            <span>@(Model.Outline.Ready ? "✓" : "○") Add a lesson to every chapter</span>
-        </div>
+        @if (!Model.Outline.Ready)
+        {
+            <p>@(Model.Outline.Sections.Count == 0 ? "Add your first chapter." : "Each chapter needs a lesson.")</p>
+        }
         @if (course.ReplacesId != null) { <p>Approval archives the previous version for new students.</p> }
         <button class="el-action" disabled="@(!Model.Outline.Ready)">Submit for review</button>
     </form>
@@ -131,7 +131,7 @@
 @foreach (var student in Model.Students)
 {
     <div class="entry row">
-        <strong>@student.Name</strong><span>@student.Lessons lessons · @student.Quizzes quizzes passed</span>
+        <strong>@student.Name</strong><span>@student.Lessons @(student.Lessons == 1 ? "lesson" : "lessons") · @student.Quizzes @(student.Quizzes == 1 ? "quiz" : "quizzes") passed</span>
         <span>@(student.Completed.HasValue ? "Completed" : "In progress")</span>
     </div>
 }
