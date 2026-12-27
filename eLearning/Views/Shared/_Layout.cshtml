@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <script src="~/js/platform.js" asp-append-version="true" defer></script>
     <script src="~/js/workspace.js" asp-append-version="true" defer></script>
+    @if (sectionName == "Studio") { <script src="~/js/studio.js" asp-append-version="true" defer></script> }
 </head>
 <body class="el-page platform @(signedIn ? "workspace" : "")" data-user="@User.FindFirstValue(ClaimTypes.NameIdentifier)">
     <a class="skip" href="#content">Skip to content</a>

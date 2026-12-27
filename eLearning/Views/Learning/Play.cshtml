@@ -22,7 +22,7 @@
             <strong>@(section.Chapter.Title)</strong>
             @foreach (var step in steps.Where(s => section.Lessons.Any(l => l.Id == s.LessonId) || section.Quizzes.Any(q => q.Id == s.QuizId)))
             {
-                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@step.LessonId" asp-route-quizId="@step.QuizId"
+                <a asp-action='@(Model.Preview ? "Preview" : "Play")' asp-route-id="@course.Id" asp-route-lessonId="@step.LessonId" asp-route-quizId="@step.QuizId"
                    aria-current="@(step == Model.Current ? "step" : null)">@(Model.Progress.Done(step) ? "✓" : "○") @(step.QuizId != null ? "Quiz · " : "")@step.Title</a>
             }
         }
@@ -32,6 +32,7 @@
         }
     </div></details>
     <article class="stack">
+        @if (Model.Preview) { <a asp-action="Build" asp-route-id="@course.Id">Back to editor</a> }
         <span class="label">@(Model.Preview ? "Preview · " : "")Activity @(index + 1) of @steps.Count</span>
         <h1>@Model.Current.Title</h1>
         @if (Model.Lesson is Lesson lesson)
@@ -47,7 +48,7 @@
                 <form asp-action="Bookmark" data-preview="@Model.Preview" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post" id="bookmark" hidden></form>
 
             }
-            <p class="prose">@lesson.Content</p>
+            <div class="prose">@eLearning.Services.LessonText.Render(lesson.Content)</div>
             @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Lesson resource ↗</a> }
             @if (!Model.Preview)
             {
@@ -98,11 +99,11 @@
         <div class="row wide">
             @if (index > 0)
             {
-                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@steps[index-1].LessonId" asp-route-quizId="@steps[index-1].QuizId">← Previous</a>
+                <a asp-action='@(Model.Preview ? "Preview" : "Play")' asp-route-id="@course.Id" asp-route-lessonId="@steps[index-1].LessonId" asp-route-quizId="@steps[index-1].QuizId">← Previous</a>
             }
             @if (index + 1 < steps.Count)
             {
-                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@steps[index+1].LessonId" asp-route-quizId="@steps[index+1].QuizId">Next →</a>
+                <a asp-action='@(Model.Preview ? "Preview" : "Play")' asp-route-id="@course.Id" asp-route-lessonId="@steps[index+1].LessonId" asp-route-quizId="@steps[index+1].QuizId">Next →</a>
             }
         </div>
         @if (Model.Certificate != null)

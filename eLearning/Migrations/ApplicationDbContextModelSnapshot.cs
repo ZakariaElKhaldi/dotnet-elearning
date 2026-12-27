@@ -708,6 +708,25 @@ namespace eLearning.Migrations
                     b.ToTable("StudyRecords");
                 });
 
+            modelBuilder.Entity("eLearning.Models.Upload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Uploads");
+                });
+
             modelBuilder.Entity("eLearning.Models.User", b =>
                 {
                     b.Property<int>("Id")

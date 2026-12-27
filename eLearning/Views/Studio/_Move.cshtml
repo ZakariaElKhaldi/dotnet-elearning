@@ -1,0 +1,9 @@
+@model (int CourseId, int ChapterId, int Item, int Index, int Count)
+@if (Model.Count > 1)
+{
+    <form method="post" class="move" asp-action="Move" asp-route-id="@Model.CourseId" asp-route-item="@Model.Item" asp-route-chapterId="@Model.ChapterId">
+        <span draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span>
+        <button name="position" aria-label="Move up" value="@Model.Index" disabled="@(Model.Index == 0)">↑</button>
+        <button name="position" aria-label="Move down" value="@(Model.Index + 2)" disabled="@(Model.Index + 1 == Model.Count)">↓</button>
+    </form>
+}

@@ -14,6 +14,7 @@ public class CourseFormViewModel
     public CourseLevel Level { get; set; }
     [Required, Display(Name = "Category")]
     public int? CategoryId { get; set; }
+    public IFormFile? Cover { get; set; }
     [BindNever]
     public List<Category> Categories { get; set; } = [];
 }
@@ -28,6 +29,12 @@ public class ChapterFormViewModel
 
 public class LessonFormViewModel : ChapterFormViewModel, IValidatableObject
 {
+    public IFormFile? Video { get; set; }
+    public IFormFile? Resource { get; set; }
+    [BindNever] public bool HasVideo { get; set; }
+    [BindNever] public bool HasResource { get; set; }
+    public bool RemoveVideo { get; set; }
+    public bool RemoveResource { get; set; }
     [StringLength(40000)]
     public string? Content { get; set; }
     [StringLength(2000), Display(Name = "Video URL")]
@@ -39,8 +46,7 @@ public class LessonFormViewModel : ChapterFormViewModel, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
-        if (string.IsNullOrWhiteSpace(Content) && string.IsNullOrWhiteSpace(VideoUrl))
-            yield return new("Add lesson text or a video.");
+
         foreach (var link in new[] { VideoUrl, AttachmentUrl })
             if (link != null && (!Uri.TryCreate(link, UriKind.Absolute, out var uri)
                 || uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo)))

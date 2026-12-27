@@ -99,6 +99,14 @@ public class AdminController(ApplicationDbContext db, UserManager<User> users, C
         if (next == null) return BadRequest();
         if (next == CourseStatus.Published && (!(await curriculum.LoadAsync(course)).Ready
             || course.CategoryId == null || course.TeacherId == null)) return BadRequest();
+        if (decision == "approve" && course.ReplacesId is int previous)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(920, {previous})");
+            var original = await db.Courses.SingleOrDefaultAsync(c => c.Id == previous &&
+                c.TeacherId == course.TeacherId && c.Status == CourseStatus.Published);
+            if (original == null) return Notice("The original course is no longer published.", nameof(Index));
+            original.Status = CourseStatus.Archived;
+        }
         course.Status = next.Value;
         await db.SaveChangesAsync();
         return Notice("Course status updated.", nameof(Index));
