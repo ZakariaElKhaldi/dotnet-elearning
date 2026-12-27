@@ -1,5 +1,7 @@
 document.querySelector("#print")?.addEventListener("click", () => window.print());
 
+const outline = document.querySelector(".outline-panel");
+if (outline && matchMedia("(max-width:720px)").matches) outline.open = false;
 const video = document.querySelector("video[data-seconds]");
 if (video) {
     const form = document.querySelector("#bookmark");
@@ -10,10 +12,20 @@ if (video) {
     else video.addEventListener("loadedmetadata", resume, { once: true });
 
     function savePosition() {
+        if (!form || form.dataset.preview === "True" || !video.currentTime) return;
         const data = new FormData(form);
         data.set("seconds", Math.floor(video.currentTime));
         navigator.sendBeacon(form.action, data);
     }
+    document.querySelector("#speed").onchange = e => video.playbackRate = Number(e.target.value);
+    document.addEventListener("keydown", e => {
+        if (e.target.closest("input,textarea,button,a,select,video,summary,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (!["Space","ArrowLeft","ArrowRight"].includes(e.code)) return;
+        e.preventDefault();
+        if (e.code === "Space") video.paused ? video.play() : video.pause();
+        else video.currentTime += e.code === "ArrowRight" ? 10 : -10;
+    });
+    setInterval(() => { if (!video.paused) savePosition(); }, 15000);
     video.addEventListener("pause", savePosition);
     window.addEventListener("pagehide", savePosition);
 }
@@ -27,6 +39,7 @@ if (questions) {
             group.querySelector("legend").textContent = "Question " + (index + 1);
             const prefix = "Questions[" + index + "].";
             group.querySelector("label input").name = prefix + "Text";
+            group.querySelectorAll("label input")[1].name = prefix + "Explanation";
             const choices = group.querySelectorAll(".choice");
             choices.forEach((choice, i) => {
                 const [radio, text] = choice.querySelectorAll("input");

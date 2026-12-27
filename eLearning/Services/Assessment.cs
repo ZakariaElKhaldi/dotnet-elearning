@@ -49,7 +49,7 @@ public class Assessment(ApplicationDbContext db)
         for (int index = 0; index < input.Questions.Count; index++)
         {
             var row = input.Questions[index];
-            var question = new Question { Text = row.Text.Trim(), OrderIndex = index + 1, Quiz = quiz };
+            var question = new Question { Text = row.Text.Trim(), Explanation = row.Explanation?.Trim(), OrderIndex = index + 1, Quiz = quiz };
             db.Answers.AddRange(row.Answers.Select((text, i) => new Answer
             {
                 Question = question, Text = text.Trim(), IsCorrect = i == row.CorrectAnswerIndex

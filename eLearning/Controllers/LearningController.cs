@@ -34,20 +34,76 @@ public class LearningController(ApplicationDbContext db, Curriculum curriculum, 
         var outline = await curriculum.LoadAsync(enrollment.Course);
         var progress = await curriculum.ProgressAsync(id, UserId);
         var steps = outline.Steps;
+        var record = await db.StudyRecords.FindAsync(UserId, id);
+        var last = steps.FirstOrDefault(s => s.LessonId == record?.LessonId && s.QuizId == record?.QuizId);
         var current = lessonId != null || quizId != null
             ? steps.SingleOrDefault(s => s.LessonId == lessonId && s.QuizId == quizId)
-            : steps.FirstOrDefault(s => !progress.Done(s)) ?? steps.LastOrDefault();
+            : last != null && !progress.Done(last) ? last
+            : steps.FirstOrDefault(s => !progress.Done(s)) ?? last ?? steps.LastOrDefault();
         if (current == null) return NotFound();
 
         var lesson = outline.Sections.SelectMany(s => s.Lessons).SingleOrDefault(l => l.Id == current.LessonId);
         var quiz = outline.Sections.SelectMany(s => s.Quizzes).SingleOrDefault(q => q.Id == current.QuizId);
-        var seconds = lesson == null ? 0 : (await db.LessonProgress.FindAsync(UserId, lesson.Id))?.LastWatchedSecond ?? 0;
+        var row = lesson == null ? null : await db.LessonProgress.FindAsync(UserId, lesson.Id);
         var certificate = await db.Certificates.SingleOrDefaultAsync(c => c.CourseId == id && c.UserId == UserId);
         var review = await db.Reviews.SingleOrDefaultAsync(r => r.CourseId == id && r.UserId == UserId);
+        var attempts = quiz == null ? new List<QuizAttempt>() : await db.QuizAttempts
+            .Where(a => a.QuizId == quiz.Id && a.UserId == UserId).OrderByDescending(a => a.Id).ToListAsync();
+        var hints = new List<string>();
+        if (attempts.FirstOrDefault() is { IsPassed: false } failed)
+            hints = await db.StudentAnswers.Where(a => a.QuizAttemptId == failed.Id && !a.Answer.IsCorrect)
+                .Select(a => a.Question.Explanation ?? ("Review: " + a.Question.Text)).ToListAsync();
+
         return View(new Player(outline, progress, current, lesson, quiz,
             quiz == null ? [] : await assessment.QuestionsAsync(quiz.Id),
-            quiz == null ? [] : await db.QuizAttempts.Where(a => a.QuizId == quiz.Id && a.UserId == UserId)
-                .OrderByDescending(a => a.Id).ToListAsync(), certificate, review, seconds));
+            attempts, certificate, review, row?.LastWatchedSecond ?? 0, row?.Note, hints));
+    }
+
+    [HttpPost, CourseWrite]
+    public async Task<IActionResult> Visit(int id, int? lessonId, int? quizId)
+    {
+        if (!await MyCourses.AnyAsync(e => e.CourseId == id)) return NotFound();
+        if (lessonId.HasValue == quizId.HasValue) return BadRequest();
+        if (lessonId != null && !await db.Lessons.AnyAsync(l => l.Id == lessonId && l.Chapter.CourseId == id)) return NotFound();
+        if (quizId != null && !await db.Quizzes.AnyAsync(q => q.Id == quizId && q.Chapter.CourseId == id)) return NotFound();
+
+        var record = await db.StudyRecords.FindAsync(UserId, id)
+            ?? db.StudyRecords.Add(new StudyRecord { UserId = UserId, CourseId = id }).Entity;
+        record.LessonId = lessonId;
+        record.QuizId = quizId;
+        record.StudiedAt = record.ViewedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost, CourseWrite]
+    public async Task<IActionResult> Note(int id, int lessonId, string? note)
+    {
+        if (note?.Length > 10000) return BadRequest();
+        if (!await MyCourses.AnyAsync(e => e.CourseId == id)
+            || !await db.Lessons.AnyAsync(l => l.Id == lessonId && l.Chapter.CourseId == id)) return NotFound();
+        (await GetProgress(lessonId)).Note = note?.Trim();
+        await db.SaveChangesAsync();
+        return Notice("Notes saved.", nameof(Play), new { id, lessonId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Download(Guid code)
+    {
+        var certificate = await db.Certificates.Include(c => c.Course).Include(c => c.User)
+            .SingleOrDefaultAsync(c => c.UserId == UserId && c.CertificateCode == code);
+        return certificate == null ? NotFound() :
+            File(CertificatePdf.Create(certificate), "application/pdf", "eLearning-certificate.pdf");
+    }
+
+    [HttpGet, Microsoft.AspNetCore.Authorization.AllowAnonymous]
+    public async Task<IActionResult> Verify(Guid code)
+    {
+        var certificate = await db.Certificates.AsNoTracking().Include(c => c.Course).Include(c => c.User)
+            .SingleOrDefaultAsync(c => c.CertificateCode == code);
+        if (certificate == null) return NotFound();
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        return View(certificate);
     }
 
     [HttpPost, CourseWrite]

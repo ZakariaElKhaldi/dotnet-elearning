@@ -10,7 +10,7 @@ nav, .row { justify-content: space-between; }
 nav { min-height: 88px; padding-block: 14px; }
 .links { gap: clamp(18px, 2.3vw, 40px); font-size: .95rem; }
 .platform a { font-weight: 700; }
-nav a, .tile, .outline, .player aside a { text-decoration: none; }
+nav a, .tile, .outline, .player .outline-panel a { text-decoration: none; }
 .brand { font-size: 1.45rem; font-weight: 800; letter-spacing: -.05em; gap: 8px; }
 a:not(.el-action, .outline):hover, .danger, .validation-summary-errors { color: var(--el-rust); }
 main { min-height: 72vh; padding-block: clamp(28px, 4.4vw, 72px); }
@@ -78,11 +78,11 @@ textarea { resize: vertical; }
 .filters a { padding: 10px; }
 .validation-summary-valid { display: none; }
 .player { margin-top: 28px; grid-template-columns: minmax(250px, 29%) 1fr; align-items: start; }
-.player aside { margin: 0; gap: 8px; padding: 22px; }
-.player aside h2 { font-size: 1.65rem; }
-.player aside strong { margin-top: 14px; }
-.player aside a { display: block; width: 100%; padding: 11px; font-size: .94rem; }
-.player aside [aria-current] { border-radius: 10px; background: #e5efda; }
+.player .outline-panel { margin: 0; gap: 8px; padding: 22px; }
+.player .outline-panel h2 { font-size: 1.65rem; }
+.player .outline-panel strong { margin-top: 14px; }
+.player .outline-panel a { display: block; width: 100%; padding: 11px; font-size: .94rem; }
+.player .outline-panel [aria-current] { border-radius: 10px; background: #e5efda; }
 .player article { padding-top: 8px; gap: 22px; }
 video { max-height: 58vh; background: #122e28; border-radius: 16px; width: 100%; }
 .prose { font-size: 1.1rem; line-height: 1.85; white-space: pre-wrap; }
@@ -98,7 +98,7 @@ footer { border-top: 1px solid var(--el-rule); padding-block: 26px; }
 }
 @media (max-width: 720px) {
     .split, .grid, .player { grid-template-columns: minmax(0, 1fr); }
-    .player aside { order: 2; }
+    .player .outline-panel { padding:14px; }
     .split .cover { order: -1; }
     .brand { font-size: 1.12rem; gap: 4px; }
     nav { gap: 8px; }

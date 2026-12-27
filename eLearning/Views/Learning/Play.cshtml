@@ -6,8 +6,14 @@
     var done = steps.Count(Model.Progress.Done);
     ViewData["Title"] = Model.Current.Title;
 }
+@if (!Model.Preview)
+{
+    <form class="track" hidden method="post" asp-action="Visit" asp-route-id="@course.Id"
+          asp-route-lessonId="@Model.Current.LessonId" asp-route-quizId="@Model.Current.QuizId"></form>
+}
 <div class="player">
-    <aside class="panel stack">
+    <details class="panel outline-panel" open>
+        <summary>Course outline</summary><div class="stack">
         <h2>@course.Title</h2>
         <progress value="@done" max="@steps.Count" aria-label="Course progress"></progress>
         <p>@done of @steps.Count complete</p>
@@ -24,9 +30,9 @@
         {
             <a asp-action="Certificate" asp-route-code="@Model.Certificate.CertificateCode">View certificate →</a>
         }
-    </aside>
+    </div></details>
     <article class="stack">
-        <span class="label">Activity @(index + 1) of @steps.Count</span>
+        <span class="label">@(Model.Preview ? "Preview · " : "")Activity @(index + 1) of @steps.Count</span>
         <h1>@Model.Current.Title</h1>
         @if (Model.Lesson is Lesson lesson)
         {
@@ -34,12 +40,26 @@
             @if (lesson.VideoUrl != null)
             {
                 <video controls playsinline preload="metadata" src="@lesson.VideoUrl" data-seconds="@Model.Seconds"></video>
-                <form asp-action="Bookmark" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post" id="bookmark" hidden></form>
-                <a href="@lesson.VideoUrl" rel="noreferrer">Open video separately</a>
+                <div class="actions">
+                    <label>Speed <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+                    <small>Space to pause · ← / → 10 s</small>
+                </div>
+                <form asp-action="Bookmark" data-preview="@Model.Preview" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post" id="bookmark" hidden></form>
+
             }
             <p class="prose">@lesson.Content</p>
             @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Lesson resource ↗</a> }
-            @if (!Model.Progress.Done(Model.Current))
+            @if (!Model.Preview)
+            {
+                <details class="notes wide" open="@(!string.IsNullOrWhiteSpace(Model.Note))">
+                    <summary>Private notes</summary>
+                    <form class="stack" asp-action="Note" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post">
+                        <textarea aria-label="Private notes" rows="4" name="note" maxlength="10000">@Model.Note</textarea>
+                        <button class="outline">Save notes</button>
+                    </form>
+                </details>
+            }
+            @if (!Model.Preview && !Model.Progress.Done(Model.Current))
             {
                 <form asp-action="Complete" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post">
                     <button class="el-action">Mark complete →</button>
@@ -48,7 +68,8 @@
         }
         @if (Model.Quiz is Quiz quiz)
         {
-            <p>Score at least @quiz.PassingScore% to pass. You can retry until you pass.</p>
+            <p>@quiz.PassingScore% to pass · Unlimited retries</p>
+            @foreach (var hint in Model.Hints) { <p class="hint">@hint</p> }
             @if (!Model.Progress.Done(Model.Current))
             {
                 <form class="stack wide" asp-action="Submit" asp-route-id="@course.Id" asp-route-quizId="@quiz.Id" method="post">
@@ -62,7 +83,7 @@
                             }
                         </fieldset>
                     }
-                    <button class="el-action">Submit answers</button>
+                    @if (!Model.Preview) { <button class="el-action">Submit answers</button> }
                 </form>
             }
             @if (Model.Attempts.Any())
