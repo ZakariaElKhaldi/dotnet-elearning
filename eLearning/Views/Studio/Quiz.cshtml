@@ -12,6 +12,7 @@
             <fieldset class="stack wide">
                 <legend>Question @(i + 1)</legend>
                 <label>Prompt<input name="Questions[@i].Text" value="@Model.Questions[i].Text" required maxlength="500" /></label>
+                <label>Retry hint (optional)<input name="Questions[@i].Explanation" value="@Model.Questions[i].Explanation" maxlength="600" /></label>
                 <div class="options wide">
                     @for (int j = 0; j < Model.Questions[i].Answers.Count; j++)
                     {

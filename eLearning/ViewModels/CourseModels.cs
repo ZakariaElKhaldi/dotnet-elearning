@@ -78,4 +78,4 @@ public record Progress(HashSet<int> Lessons, HashSet<int> Quizzes)
 
 public record Player(Outline Outline, Progress Progress, Step Current, Lesson? Lesson,
     Quiz? Quiz, List<QuizQuestion> Questions, List<QuizAttempt> Attempts, Certificate? Certificate,
-    Review? Review, int Seconds);
+    Review? Review, int Seconds, string? Note, List<string> Hints, bool Preview = false);

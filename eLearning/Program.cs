@@ -58,6 +58,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var app = builder.Build();
+PdfSharp.Fonts.GlobalFontSettings.FontResolver = new CertificateFont(app.Environment.WebRootPath);
 
 if (args is ["--migrate"])
 {

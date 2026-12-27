@@ -16,6 +16,8 @@ public class QuestionFormViewModel : IValidatableObject
 {
     [Required, StringLength(500)]
     public string Text { get; set; } = "";
+    [StringLength(600)]
+    public string? Explanation { get; set; }
     [MinLength(2), MaxLength(4)]
     public List<string> Answers { get; set; } = ["", ""];
     public int CorrectAnswerIndex { get; set; } = -1;

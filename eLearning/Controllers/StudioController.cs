@@ -176,7 +176,7 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
             var options = answers.Where(a => a.QuestionId == question.Id).ToList();
             input.Questions.Add(new QuestionFormViewModel
             {
-                Text = question.Text,
+                Text = question.Text, Explanation = question.Explanation,
                 Answers = options.Select(a => a.Text).ToList(),
                 CorrectAnswerIndex = options.FindIndex(a => a.IsCorrect)
             });

@@ -4,7 +4,7 @@
 .platform main { padding-top: clamp(24px,3vw,48px); }
 .platform :is(.panel,.editor,fieldset,dialog) { background: var(--surface); color: var(--el-pine); }
 .platform :is(input:not([type=radio]),select,textarea) { background: var(--surface); color: var(--el-pine); }
-.platform .outline:hover, .platform .player aside [aria-current] { background: var(--accent); }
+.platform .outline:hover, .platform .player .outline-panel [aria-current] { background: var(--accent); }
 .platform .links a,.tools,.tools button,.crumb,.avatar { display:flex; align-items:center; gap:10px; }
 .tools { gap:16px; }
 .tools button { font-size:.94rem; font-weight:700; min-height:44px; }
@@ -90,4 +90,14 @@
     .tabs { gap:14px; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
     .tabs a { font-size:.82rem; }
     .resume { min-height:230px; }
+}
+.player .outline-panel { width:100%; }
+.player:has(.outline-panel:not([open])) { grid-template-columns:minmax(0,1fr); gap:16px; max-width:850px; margin-inline:auto; }
+.player .outline-panel .stack { gap:6px; }
+.player .outline-panel a { min-height:44px; }
+.notes,.hint { background:var(--wash); padding:14px 18px; border-radius:14px; }
+.notes textarea { width:100%; }
+@media (prefers-reduced-motion:no-preference) {
+    .certificate img { animation:seal .6s both; }
+    @keyframes seal { from { opacity:0; transform:scale(.7) rotate(-12deg); } }
 }
