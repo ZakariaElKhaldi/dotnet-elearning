@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using eLearning.Models;
 using eLearning.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +19,21 @@ if (builder.Environment.IsDevelopment())
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (request, token) =>
+    {
+        request.HttpContext.Response.Headers.RetryAfter = "60";
+        await request.HttpContext.Response.WriteAsync("Too many requests. Try again in a minute.", token);
+    };
+    options.AddPolicy("account", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ =>
+            new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy("posting", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous", _ =>
+            new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1) }));
+});
 builder.Services.AddScoped<Curriculum>();
 builder.Services.AddScoped<StudentHome>();
 builder.Services.AddScoped<CourseMedia>();
@@ -104,11 +121,23 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["Content-Security-Policy"] = "object-src 'none'; base-uri 'self'; script-src 'self'; frame-ancestors 'self'";
+    await next();
+});
 app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
+
+app.MapGet("/health", async (ApplicationDbContext db, CancellationToken token) =>
+    await db.Database.CanConnectAsync(token) ? Results.Ok() : Results.StatusCode(503));
 
 app.MapStaticAssets();
 

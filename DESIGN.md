@@ -57,3 +57,12 @@ Use the shared rail for signed-in desktop screens and labeled icons on small scr
 The theme button persists a device preference. Use the paper, pine, surface, wash, rule and accent variables for both themes. Keep the illustrated daylight scene and printed certificate on light paper. Test keyboard navigation, reduced motion, both themes and a 320px viewport. Give every drag action a button alternative.
 
 Further reading includes [GOV.UK interface writing](https://www.gov.uk/service-manual/design/writing-for-user-interfaces), [W3C WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), [Moodle course overview](https://docs.moodle.org/311/en/Course_overview), [Teachable duplication](https://support.teachable.com/en/articles/11682483-duplicate-or-delete-a-product), [Duolingo streak research](https://blog.duolingo.com/how-streaks-keep-duolingo-learners-committed-to-their-language-goals/).
+
+## Copy and interaction review
+
+- Start with the action or the object being edited. A heading, label and example rarely need a second instruction. Keep one clear route back to the parent page.
+- Put the current course in the resume panel once. Show remaining lesson time only when it is positive. Check activity with text, numbers and a checkmark alongside color.
+- Keep older attempts, weekly settings, notes and infrequent admin actions behind labeled disclosures. Leave validation, sharing scope and irreversible consequences visible when the user needs them.
+- Preserve classroom privacy and certificate sharing notices. Put required units and file limits next to the field. Distinguish local drafts from submitted work.
+- Use familiar words on screen. Show “In review” and “Edits requested” for the corresponding database states. Keep destructive actions separate from primary actions and include the affected object in the confirmation.
+- Use the shared variables and role navigation for new pages. A bell with an accessible unread label opens the inbox. Numeric progress, controls and status must remain usable without hover. Check at 320, 390, 768, 1024 and 1440 pixels.

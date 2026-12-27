@@ -1,7 +1,7 @@
 @model ChapterFormViewModel
 @{ ViewData["Title"] = "Chapter"; }
 <form method="post" class="editor stack" data-draft>
-    <span class="label">Course builder</span><h1>Chapter</h1>
+    <h1>Chapter</h1>
     <div asp-validation-summary="All" role="alert"></div>
     <label>Title<input asp-for="Title" required maxlength="120" /></label>
     <label>Position<input asp-for="OrderIndex" min="1" required /></label>

@@ -37,7 +37,7 @@
         <h1>@Model.Current.Title</h1>
         @if (Model.Lesson is Lesson lesson)
         {
-            <p>@lesson.DurationMinutes min · @(Model.Progress.Done(Model.Current) ? "Completed" : "In progress")</p>
+            <p>@lesson.DurationMinutes min @(Model.Progress.Done(Model.Current) ? "· Completed" : "")</p>
             @if (lesson.VideoUrl != null)
             {
                 <video controls playsinline preload="metadata" src="@lesson.VideoUrl" data-seconds="@Model.Seconds"></video>
@@ -48,7 +48,7 @@
                 <form asp-action="Bookmark" data-preview="@Model.Preview" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post" id="bookmark" hidden></form>
 
             }
-            <div class="prose">@eLearning.Services.LessonText.Render(lesson.Content)</div>
+            <div class="prose markdown">@eLearning.Services.LessonText.Render(lesson.Content)</div>
             @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Lesson resource ↗</a> }
             @if (!Model.Preview)
             {
@@ -89,11 +89,12 @@
             }
             @if (Model.Attempts.Any())
             {
-                <h2>Quiz results</h2>
+                <details><summary>Attempts (@Model.Attempts.Count)</summary>
                 @foreach (var attempt in Model.Attempts)
                 {
                     <p>@attempt.FinishedAt?.ToString("dd MMM yyyy HH:mm") UTC · @attempt.Score% · @(attempt.IsPassed ? "Passed" : "Try again")</p>
                 }
+                </details>
             }
         }
         @if (!Model.Preview)

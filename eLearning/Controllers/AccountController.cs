@@ -25,7 +25,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         ? RedirectToAction("Details", "Courses", new { id = courseId.Value })
         : RedirectToAction("Index", "Learning");
 
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account")]
     public async Task<IActionResult> SignUp(SignUpModel model, int? courseId)
     {
         ViewData["CourseId"] = courseId;
@@ -63,7 +63,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         return View();
     }
 
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account")]
     public async Task<IActionResult> Google(int? courseId)
     {
         if (!(await sessions.GetExternalAuthenticationSchemesAsync()).Any(s => s.Name == "Google"))
@@ -108,7 +108,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         return RedirectToAction(nameof(SignIn));
     }
 
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account")]
     public async Task<IActionResult> SignIn(SignInModel model, int? courseId)
     {
         ViewData["CourseId"] = courseId;
@@ -132,7 +132,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
     [HttpGet]
     public IActionResult ForgotPassword() => View();
 
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account")]
     public async Task<IActionResult> ForgotPassword(EmailModel model)
     {
         if (!ModelState.IsValid) return View(model);
@@ -179,7 +179,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         return View(new ResetPasswordModel { Email = email, Token = token });
     }
 
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account")]
     public async Task<IActionResult> ResetPassword(ResetPasswordModel model)
     {
         if (!ModelState.IsValid) return View(model);

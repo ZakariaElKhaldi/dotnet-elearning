@@ -18,7 +18,7 @@
 @foreach (var course in Model.Courses)
 {
     <section class="entry row">
-        <div><span class="label">@course.Status</span><br />
+        <div><span class="label">@course.StatusLabel</span><br />
         @if (course.ReplacesId != null && course.Status == CourseStatus.PendingApproval) { <p>Publishing archives course #@course.ReplacesId.</p> }
         <a asp-controller="Studio" asp-action="Build" asp-route-id="@course.Id">@course.Title</a>
         <p>@course.Teacher?.FirstName @course.Teacher?.LastName</p></div>
@@ -32,7 +32,7 @@
                     <button class="outline" name="decision" value="return">Send feedback</button>
                 </details>
             }
-            @if (course.Status == CourseStatus.Published) { <button class="outline" name="decision" value="archive">Archive</button> }
+            @if (course.Status == CourseStatus.Published) { <button class="outline" name="decision" value="archive" data-confirm="Archive this course? Enrolled students keep access.">Archive</button> }
             @if (course.Status == CourseStatus.Archived) { <button class="outline" name="decision" value="restore">Restore</button> }
         </form>
     </section>
@@ -74,7 +74,7 @@
                 <form asp-action="Suspend" asp-route-id="@member.Id" method="post" data-confirm="Change sign-in access for @member.Email?">
                     <button class="danger" name="suspend" value="@(!member.Suspended ? "true" : "false")">@(member.Suspended ? "Restore account" : "Suspend account")</button>
                 </form>
-                <form asp-action="Teacher" asp-route-id="@member.Id" method="post">
+                <form data-confirm="Change teacher access for @member.Email?" asp-action="Teacher" asp-route-id="@member.Id" method="post">
                     <button class="outline" name="enable" value="@(!teacher ? "true" : "false")">@(teacher ? "Remove teacher access" : "Grant teacher access")</button>
                 </form>
             </div>

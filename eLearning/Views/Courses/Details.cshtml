@@ -56,7 +56,7 @@
 @if (Model.Reviews.Count == 0) { <p>No reviews yet.</p> }
 else
 {
-    <p>@(Model.Reviews.Average(r => r.Rating).ToString("0.0")) out of 5 · @Model.Reviews.Count ratings</p>
+    <p>@(Model.Reviews.Average(r => r.Rating).ToString("0.0")) out of 5 · @Model.Reviews.Count @(Model.Reviews.Count == 1 ? "rating" : "ratings")</p>
     @foreach (var review in Model.Reviews)
     {
         <article class="entry"><strong>@review.User.FirstName · @review.Rating/5</strong><p>@review.Comment</p></article>

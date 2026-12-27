@@ -1,15 +1,16 @@
 @model List<TeacherCourse>
 @{ ViewData["Title"] = "Teaching"; }
 <div class="row intro">
-    <div><span class="label">@Model.Count courses · @Model.Sum(c => c.Students) enrollments</span><h1>Teaching</h1></div>
+    <h1>Teaching</h1>
     <a class="el-action" asp-action="Edit" asp-route-id="0">Create course</a>
 </div>
-@if (Model.Count == 0) { <p>Start with a draft. Add chapters, lessons and quizzes before sending it for review.</p> }
+@if (Model.Count == 0) { <p>No courses yet.</p> }
 @foreach (var row in Model)
 {
     <section class="entry row">
-        <div><span class="label">@row.Course.Status</span><h2>@row.Course.Title</h2>
-        <p>@row.Students enrolled · @row.Completions completed</p></div>
+        <div><span class="label">@row.Course.StatusLabel</span><h2>@row.Course.Title</h2>
+        @if (row.Students > 0) { <p>@row.Students enrolled · @row.Completions completed</p> }
+        </div>
         <a class="outline" asp-action="Build" asp-route-id="@row.Course.Id">Open course →</a>
     </section>
 }

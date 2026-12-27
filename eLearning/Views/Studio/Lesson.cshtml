@@ -1,7 +1,7 @@
 @model LessonFormViewModel
 @{ ViewData["Title"] = "Lesson"; }
 <form method="post" enctype="multipart/form-data" class="editor stack" data-draft>
-    <span class="label">Course builder</span><h1>Lesson</h1>
+    <h1>Lesson</h1>
     <div asp-validation-summary="All" role="alert"></div>
     <label>Title<input asp-for="Title" required maxlength="120" /></label>
     <div class="actions">
