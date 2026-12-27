@@ -1,0 +1,38 @@
+# eLearning design system
+
+## Principles
+Use a field guide as the model. Open with one inviting landscape, give the reader a concrete next step, then let them test an idea immediately. Save scenery for discovery pages. On forms and study screens, keep the paper, typography and controls and let the task fill the page.
+
+- [Brilliant](https://brilliant.org/mathematics/) pairs its promise with interactive problem solving. Here every sample teaches one idea and checks it with an explained answer.
+- [Duolingo's illustration guidelines](https://design.duolingo.com/illustration/duo) specify repeatable shapes and colors. Our recurring elements are the open book, rising sun, alpine ridges and clear silhouettes at three depths.
+- The original mobile layout stacked a category badge, generic headline, explanatory copy and separate illustration. Combine these into one scene. Keep the next action visible before the artwork on short phones.
+
+## Foundations
+Load wwwroot/css/system.css before page CSS and use the el- classes for shared controls. The custom properties in that stylesheet are the source of truth. Scope new pages with el-page. Existing account pages have separate styles.
+
+| Role | Value | Use |
+| --- | --- | --- |
+| Paper | #fffbf1 | Base surface and reversed text |
+| Pine | #103f36 | Text, filled actions, footer |
+| Slate | #415b54 | Body and supporting text |
+| Rust | #b6401c | Emphasis and links |
+| Sunrise | #ff8347 | Decorative marks only |
+| Rule | #d6ded2 | Quiet section dividers |
+
+Use local Fraunces 500 at display sizes, with italic for a single change of emphasis. Use Plus Jakarta Sans at 500 for body copy and 700 for actions. Headlines use 1.0 line height and -0.05em tracking. Body uses 1.6 and stays under 65 characters per line. Keep sentence case. Name actions by outcome.
+
+Use 4, 8, 12, 16, 24, 32, 48, 64 and 96px spacing. Center content within 1280px with 7% side margins, reduced to 5% on phones. Use pills for actions, 20px corners for illustrated previews, and thin rules between text rows. Reserve shadows for overlays. Give controls at least 44px of hit area, keyboard focus rings and visible hover states. Respect reduced motion and keep instructions independent of color.
+
+## Page recipes
+- Home uses one H1, a solid primary action and a lighter invitation to try a lesson. Separate the navigation from the landscape with a fine rule. On phones, place the landscape below the actions with a continuous sky. Do not place live text over the mountain.
+- Lesson previews show a subject illustration, a concrete title and an arrow. Open a native dialog with a labeled question, retry feedback and a next step. Never imply saved progress unless the database is connected to that activity.
+- Account screens can use a 420px form column, a 40px display heading, labels above fields, inline errors and one full width primary action. Keep the home link and keyboard order predictable.
+- Test at 320, 390, 768, 1024 and 1440px, keyboard only, signed in and signed out. Check zoom, long labels, contrast and asset delivery on a release build.
+
+## Art and maintenance
+
+The panorama is drawn from coordinates and seeded variation in `tools/landscape.py`. From the repository root, run `python3 tools/landscape.py` with Inkscape and ImageMagick installed. The script draws SVG geometry and exports a WebP for the browser. The committed export requires no build step or client-side drawing. No reference image is used. Keep the left 45% clear above the tree line for copy and the right 56% legible alone for phones.
+
+The logo and lesson illustrations are hand-coded SVGs in `eLearning/wwwroot/images`. Use the sun disk, pine silhouettes, cream paper and warm orange details to tie new artwork together. Avoid text in art. Link the local fonts and preserve their licenses when moving them.
+
+To reuse the system in Razor, use `el-wrap` for aligned content, `el-action` for a primary button or link, and `el-icon` for 24-unit stroke icons. Use the landing page as a reference for the native lesson dialog and FAQ disclosures. Keep page-specific rules out of system.css. Check that a new stylesheet does not inherit Bootstrap resets unintentionally.

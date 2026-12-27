@@ -1,101 +1,175 @@
 @{
     Layout = null;
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var lessons = new[]
+    {
+        new {
+            Topic = "Geography", Title = "Read a contour map", Image = "contours",
+            Intro = "Every point on a contour line is at the same elevation. On a single map, the closer the lines are, the faster the ground rises or falls.",
+            Question = "Which trail crosses a steeper slope?",
+            Choices = new[] { "The trail where lines are close together", "The trail where lines are far apart" },
+            Answer = 0, Explanation = "Closely spaced lines mean the same change in elevation happens over a shorter distance.",
+            Source = "https://www.usgs.gov/faqs/what-a-topographic-map", Credit = "USGS"
+        },
+        new {
+            Topic = "Astronomy", Title = "Find the North Star", Image = "stars",
+            Intro = "In the Northern Hemisphere, find the Big Dipper. Follow a line from the bottom to the top of the bowl’s outer edge. Extend it about five times that distance to reach Polaris, the North Star. It sits nearly above the North Pole.",
+            Question = "Why does Polaris appear nearly still as the sky turns?",
+            Choices = new[] { "It’s the brightest star in the sky", "It lies almost above Earth’s rotation axis" },
+            Answer = 1, Explanation = "Earth spins around an axis that points almost at Polaris. Other stars appear to circle that point.",
+            Source = "https://science.nasa.gov/solar-system/skywatching/what-is-the-north-star-and-how-do-you-find-it/", Credit = "NASA"
+        },
+        new {
+            Topic = "Math", Title = "Estimate hiking time", Image = "watch",
+            Intro = "Divide the distance by your average speed to get moving time. At 4 kilometers per hour, a 6-kilometer walk takes 1.5 hours. Add any time you spend taking breaks.",
+            Question = "How long is an 8 km hike at 4 km/h with a 20-minute stop?",
+            Choices = new[] { "2 hours", "2 hours and 20 minutes" },
+            Answer = 1, Explanation = "Eight divided by four gives two hours of walking. The stop adds another 20 minutes.",
+            Source = "", Credit = ""
+        }
+    };
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>eLearning · Learn at your own pace</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>eLearning · Mini lessons and study tips</title>
+    <meta name="description" content="Learn to read a contour map, find the North Star or estimate hiking time with short interactive lessons." />
+    <link rel="icon" href="~/images/book.svg" />
+    <link rel="stylesheet" href="~/css/system.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+    <script src="~/js/landing.js" asp-append-version="true" defer></script>
 </head>
-<body id="home">
+<body class="el-page" id="home">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    </svg>
     <header>
-        <nav class="wrap d-flex align-items-center justify-content-between" aria-label="Main">
-            <a class="brand" href="#home">
-                <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect width="32" height="32" rx="9" fill="#5045df"/>
-                    <path d="M6 10Q11 9 16 13Q21 9 26 10V22Q21 21 16 24Q11 21 6 22Z" fill="white"/>
-                    <path d="M16 12V24" stroke="#5045df" stroke-width="2"/>
-                </svg>eLearning
-            </a>
-            <div class="links d-none d-md-flex">
-                <a href="#home">Home</a>
+        <nav class="el-wrap" aria-label="Main">
+            <a class="brand" href="#home"><img width="42" height="42" src="~/images/book.svg" alt="" />eLearning</a>
+            <div class="links" id="links">
+                <a href="#lessons">Mini lessons</a>
                 <a href="#tips">Study tips</a>
                 <a href="#faq">FAQ</a>
             </div>
-            @if (signedIn)
-            {
-                <form asp-controller="Account" asp-action="LogOut" method="post">
-                    <button class="cta">Sign out</button>
-                </form>
-            }
-            else
-            {
-                <div class="actions">
+            <div class="account">
+                @if (signedIn)
+                {
+                    <form asp-controller="Account" asp-action="LogOut" method="post">
+                        <button class="el-action">Sign out</button>
+                    </form>
+                }
+                else
+                {
                     <a asp-controller="Account" asp-action="SignIn">Sign in</a>
-                    <a class="cta" asp-controller="Account" asp-action="SignUp">Get started</a>
-                </div>
-            }
+                    <a class="el-action" asp-controller="Account" asp-action="SignUp">Get started</a>
+                }
+                <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">
+                    <svg class="el-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+                </button>
+            </div>
         </nav>
     </header>
     <main>
-        <section class="wrap hero row g-0 align-items-center" aria-labelledby="headline">
-            <div class="col-md-6">
-                <div class="tag">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8"/>
-                    </svg>
-                    Online learning
-                </div>
-                <h1 id="headline">Learn new skills.<br /><span>At your pace.<svg viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true">
-                    <path fill="#ffbf24" d="M1 18Q149 -10 389 8Q409 14 391 16Q202 6 7 22Z"/>
-                </svg></span></h1>
-                <p>Make time for what you want to learn. Start small, practice often, and build skills that stick.</p>
+        <section class="hero" aria-labelledby="headline">
+            <img class="scene" src="~/images/trail.webp" asp-append-version="true" width="2560" height="1216" fetchpriority="high" alt="" />
+            <div class="el-wrap">
+                <h1 id="headline">Small steps.<br /><em>Big leaps.</em></h1>
+                <p>Learn to read a map, find the North Star, and plan a hike in three short lessons.</p>
                 <div class="actions">
-                    <a class="cta" asp-controller="@(signedIn ? null : "Account")" asp-action="@(signedIn ? null : "SignUp")" asp-fragment="@(signedIn ? "tips" : null)">
-                        @(signedIn ? "Explore study tips" : "Create account")
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 12h16m-7-7 7 7-7 7"/>
-                        </svg>
-                    </a>
-                    @if (!signedIn)
+                    @if (signedIn)
                     {
-                        <a class="secondary" href="#tips">Study tips <span aria-hidden="true">↓</span></a>
+                        <a class="el-action" href="#lessons">Explore lessons <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></a>
                     }
+                    else
+                    {
+                        <a class="el-action" asp-controller="Account" asp-action="SignUp">Create account <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+                    }
+                    <a href="#contours" class="try" aria-haspopup="dialog" data-lesson="contours">
+                        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.65"/>
+                            <path d="M13 10.5 22 16 13 21.5Z" fill="currentColor"/>
+                        </svg>Try a lesson
+                    </a>
                 </div>
             </div>
-            <div class="col-md-6">
-                <img src="~/images/learner.webp" asp-append-version="true" width="1254" height="1254" fetchpriority="high" alt="" />
+        </section>
+        <section class="el-wrap section" id="lessons" aria-labelledby="lesson-title">
+            <h2 id="lesson-title">Mini lessons</h2>
+            <p>Pick a topic and test yourself with one question.</p>
+            <div class="cards">
+                @foreach (var lesson in lessons)
+                {
+                    <a class="card" href="#@lesson.Image" aria-haspopup="dialog" data-lesson="@lesson.Image">
+                        <img src="~/images/@(lesson.Image).svg" width="420" height="220" alt="" loading="lazy" />
+                        <span class="topic">@lesson.Topic</span>
+                        <h3>@lesson.Title <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></h3>
+                    </a>
+                }
             </div>
+            @for (var i = 0; i < lessons.Length; i++)
+            {
+                var lesson = lessons[i];
+                <dialog id="@lesson.Image" aria-labelledby="title-@lesson.Image">
+                    <form method="dialog"><button aria-label="Close lesson">×</button></form>
+                    <span class="topic">@lesson.Topic · @(i+1) of @lessons.Length</span>
+                    <h2 id="title-@lesson.Image">@lesson.Title</h2>
+                    <p>@lesson.Intro</p>
+                    <fieldset data-answer="@lesson.Answer">
+                        <legend>@lesson.Question</legend>
+                        @foreach (var choice in lesson.Choices)
+                        {
+                            <button>@choice</button>
+                        }
+                    </fieldset>
+                    <div role="status">
+                        <p hidden class="retry">Try again. @lesson.Explanation</p>
+                        <p hidden class="success">Correct! @lesson.Explanation</p>
+                    </div>
+                    <div class="result" hidden>
+                        @if (i+1 < lessons.Length)
+                        {
+                            <button class="el-action" data-lesson="@lessons[i+1].Image">Next lesson <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+                        }
+                        else
+                        {
+                            <form method="dialog"><button class="el-action">Finish lesson</button></form>
+                        }
+                    </div>
+                    @if (lesson.Source != "")
+                    {
+                        <a class="source" href="@lesson.Source">Further reading at @lesson.Credit</a>
+                    }
+                </dialog>
+            }
         </section>
-        <section class="wrap tips" id="tips" aria-label="Study tips">
-            <article>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-                <div><h2>Pick one goal</h2><p>Choose one thing you want to be able to do this week.</p></div>
-            </article>
-            <article>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
-                <div><h2>Make it a habit</h2><p>Set aside 15 minutes at the same time each day.</p></div>
-            </article>
-            <article>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M4 16l5-5 4 3 7-9m-6 0h6v6"/></svg>
-                <div><h2>Put it to use</h2><p>Try a small project without looking at your notes.</p></div>
-            </article>
+        <section class="el-wrap section split" id="tips">
+            <h2>Study tips</h2>
+            <ol>
+                <li><h3>Pick a question</h3><p>Try “How can I tell which trail is steeper?” A question gives you something specific to look for as you read.</p></li>
+                <li><h3>Explain it from memory</h3><p>Close the lesson. Sketch a steep hill and a gentle one using contour lines, then check your drawing.</p></li>
+                <li><h3>Come back tomorrow</h3><p>Look at a different map and choose a route. Say why you picked it before you check your notes.</p></li>
+            </ol>
         </section>
-        <section class="wrap questions" id="faq">
-            <h2>Frequently asked questions</h2>
-            <details>
-                <summary>How do I create an account?</summary>
-                <p>Open the <a asp-controller="Account" asp-action="SignUp">registration form</a>, enter your name and email, and choose a password. You’ll be signed in automatically.</p>
-            </details>
-            <details>
-                <summary>Can I use a different device?</summary>
-                <p>Yes. <a asp-controller="Account" asp-action="SignIn">Sign in</a> with the same email and password on your phone, tablet, or computer.</p>
-            </details>
+        <section class="el-wrap section split" id="faq">
+            <h2>Common questions</h2>
+            <div>
+                <details>
+                    <summary>Do I need an account to try a lesson?</summary>
+                    <p>No. You can try all three <a href="#lessons">mini lessons</a> here. Your answers are cleared when you reopen a lesson.</p>
+                </details>
+                <details>
+                    <summary>How do I create an account?</summary>
+                    <p>Open the <a asp-controller="Account" asp-action="SignUp">registration form</a>, enter your name and email, and choose a password. You’ll be signed in automatically.</p>
+                </details>
+                <details>
+                    <summary>Can I use a different device?</summary>
+                    <p>Yes. <a asp-controller="Account" asp-action="SignIn">Sign in</a> with the same email and password on your phone, tablet, or computer.</p>
+                </details>
+            </div>
         </section>
     </main>
+    <footer><div class="el-wrap"><a class="brand" href="#home"><img width="38" height="38" src="~/images/book.svg" alt="" />eLearning</a><a href="#home">Back to top ↑</a></div></footer>
 </body>
 </html>

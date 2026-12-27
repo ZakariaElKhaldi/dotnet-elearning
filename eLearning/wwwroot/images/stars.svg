@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220">
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#142e4c"/><stop offset="1" stop-color="#478891"/></linearGradient>
+ <path fill="url(#night)" d="M0 0H420V220H0Z"/>
+ <g fill="none" stroke="#89bac1" stroke-width="1.2">
+  <path d="M53 81L96 74L125 95L161 102L165 126L216 138L228 120L161 102"/>
+  <path stroke-dasharray="4 6" d="M228 120L288 30"/>
+ </g>
+ <g fill="#fffadc">
+  <circle cx="53" cy="81" r="4"/><circle cx="96" cy="74" r="5"/><circle cx="125" cy="95" r="4"/>
+  <circle cx="161" cy="102" r="5"/><circle cx="165" cy="126" r="4"/><circle cx="216" cy="138" r="5"/><circle cx="228" cy="120" r="4"/>
+  <path id="star" d="M0 -10L2 -2L10 0L2 2L0 10L-2 2L-10 0L-2 -2Z"/>
+  <use href="#star" transform="translate(288 30) scale(2.6)" fill="#ffdd80"/>
+  <use href="#star" x="78" y="108"/><use href="#star" x="200" y="36"/><use href="#star" x="363" y="86"/>
+  <path stroke="#fffadc" stroke-width="2" stroke-linecap="round" d="M16 89h1M125 30h1M222 72h1M394 25h1M39 128h1M138 94h1M89 21h1M50 18h1M320 95h1M386 125h1M240 44h1M118 111h1M270 18h1M334 61h1M62 77h1M97 135h1M157 33h1M22 116h1M210 151h1"/>
+ </g>
+ <path fill="#21545f" d="M0 134L67 169 135 137 179 154 224 183 281 151 341 100 420 154V220H0Z"/>
+ <path fill="#93c6bf" d="M87 153L135 137 179 154 139 147 145 157 128 148ZM281 151L341 100 383 129 349 118 333 137 335 118Z"/>
+ <path fill="#102f39" d="M0 113L112 169 157 183 231 203 323 157 349 162 420 114V220H0Z"/>
+</svg>
