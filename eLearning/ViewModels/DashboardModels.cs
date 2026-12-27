@@ -2,13 +2,12 @@ using eLearning.Models;
 
 namespace eLearning.ViewModels;
 
-public record StudentCourse(CourseSummary Course, int CompletedLessons, int TotalLessons);
-
-public record StudentDashboardViewModel(IReadOnlyList<StudentCourse> Courses, int CertificateCount);
-
-public record TeacherCourse(CourseSummary Course, CourseStatus Status, int StudentCount);
-
-public record TeacherDashboardViewModel(IReadOnlyList<TeacherCourse> Courses);
-
-public record AdminDashboardViewModel(int UserCount, int CourseCount, int EnrollmentCount,
-    IReadOnlyList<CourseSummary> PendingCourses);
+public record StudentCourse(Course Course, int Finished, int Total, Guid? Certificate);
+public record TeacherCourse(Course Course, int Students, int Completions);
+public record RosterEntry(string Name, int Lessons, int Quizzes, DateTime? Completed);
+public record StudioCourse(Outline Outline, List<RosterEntry> Students, bool CanEdit,
+    Dictionary<int, List<QuestionPreview>> QuizPreviews);
+public record QuestionPreview(string Text, List<Answer> Options);
+public record Member(int Id, string Name, string Email, List<string> Roles, bool Suspended);
+public record AdminDashboard(int UserCount, int EnrollmentCount, List<Course> Courses,
+    List<Category> Categories, List<Member> Members, string? Search);

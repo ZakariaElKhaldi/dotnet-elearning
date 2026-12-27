@@ -1,0 +1,58 @@
+@model CourseDetailsViewModel
+@{
+    var course = Model.Outline.Course;
+    ViewData["Title"] = course.Title;
+    var minutes = Model.Outline.Sections.Sum(s => s.Lessons.Sum(l => l.DurationMinutes));
+}
+<a asp-action="Index">← Course library</a>
+<div class="split intro">
+    <div class="stack">
+        <span class="label">@course.Category?.Name · @course.Level</span>
+        <h1>@course.Title</h1>
+        <p class="prose">@course.Description</p>
+        <strong>@course.Teacher?.FirstName @course.Teacher?.LastName · @minutes min</strong>
+        @if (Model.Enrolled)
+        {
+            <a class="el-action" asp-controller="Learning" asp-action="Play" asp-route-id="@course.Id">Continue course →</a>
+        }
+        else if (!User.Identity!.IsAuthenticated)
+        {
+            <a class="el-action" asp-controller="Account" asp-action="SignIn" asp-route-courseId="@course.Id">Sign in to enroll</a>
+        }
+        else if (User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == course.TeacherId.ToString())
+        {
+            <a asp-controller="Studio" asp-action="Build" asp-route-id="@course.Id">Open in teaching</a>
+        }
+        else
+        {
+            <form asp-action="Enroll" asp-route-id="@course.Id" method="post"><button class="el-action">Enroll in course →</button></form>
+        }
+    </div>
+    <partial name="_Cover" model="course" />
+</div>
+<h2>Course outline</h2>
+<p>Complete every lesson and pass each quiz to earn a certificate.</p>
+@foreach (var section in Model.Outline.Sections)
+{
+    <section class="panel stack">
+        <h3>@(section.Chapter.Title)</h3>
+        @foreach (var lesson in section.Lessons)
+        {
+            <div class="row"><span>@lesson.Title</span><small>@lesson.DurationMinutes min</small></div>
+        }
+        @foreach (var quiz in section.Quizzes)
+        {
+            <div class="row"><span>Quiz · @quiz.Title</span><small>@quiz.PassingScore% to pass</small></div>
+        }
+    </section>
+}
+<h2>Student reviews</h2>
+@if (Model.Reviews.Count == 0) { <p>No reviews yet.</p> }
+else
+{
+    <p>@(Model.Reviews.Average(r => r.Rating).ToString("0.0")) out of 5 · @Model.Reviews.Count ratings</p>
+    @foreach (var review in Model.Reviews)
+    {
+        <article class="entry"><strong>@review.User.FirstName · @review.Rating/5</strong><p>@review.Comment</p></article>
+    }
+}

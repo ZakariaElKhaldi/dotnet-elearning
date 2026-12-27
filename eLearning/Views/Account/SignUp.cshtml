@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Create account";
 }
-<form asp-action="SignUp" method="post">
+<form asp-route-courseId='@ViewData["CourseId"]' asp-action="SignUp" method="post">
     <div asp-validation-summary="All" role="alert"></div>
     <div class="names">
         <div>
@@ -18,4 +18,4 @@
     <partial name="_NewPassword" model="Model" />
     <button>Create account</button>
 </form>
-<p>Already have an account? <a asp-action="SignIn">Sign in</a></p>
+<p>Already have an account? <a asp-route-courseId='@ViewData["CourseId"]' asp-action="SignIn">Sign in</a></p>

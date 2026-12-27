@@ -1,0 +1,64 @@
+@model AdminDashboard
+@{ ViewData["Title"] = "Administration"; }
+<div class="intro">
+    <span class="label">@Model.UserCount accounts · @Model.EnrollmentCount enrollments · @Model.Courses.Count(c => c.Status == CourseStatus.Published) published</span>
+    <h1>Administration</h1>
+</div>
+<h2>Course moderation</h2>
+<p>Archived courses leave the library. Existing students keep their access.</p>
+@foreach (var course in Model.Courses)
+{
+    <section class="entry row">
+        <div><span class="label">@course.Status</span><br />
+        <a asp-controller="Studio" asp-action="Build" asp-route-id="@course.Id">@course.Title</a>
+        <p>@course.Teacher?.FirstName @course.Teacher?.LastName</p></div>
+        <form class="actions" method="post" asp-action="Moderate" asp-route-id="@course.Id">
+            @if (course.Status == CourseStatus.PendingApproval)
+            {
+                <button class="el-action" name="decision" value="approve">Publish</button>
+                <button class="outline" name="decision" value="return">Return for edits</button>
+            }
+            @if (course.Status == CourseStatus.Published) { <button class="outline" name="decision" value="archive">Archive</button> }
+            @if (course.Status == CourseStatus.Archived) { <button class="outline" name="decision" value="restore">Restore</button> }
+        </form>
+    </section>
+}
+<h2>Categories</h2>
+<form class="actions" asp-action="Category" method="post">
+    <input name="name" aria-label="New category" placeholder="New category" required maxlength="80" />
+    <button class="el-action">Add category</button>
+</form>
+<details class="panel">
+    <summary>Rename categories (@Model.Categories.Count)</summary>
+    @foreach (var category in Model.Categories)
+    {
+        <form class="actions" asp-action="Category" asp-route-id="@category.Id" method="post">
+            <input name="name" aria-label="Rename @category.Name" value="@category.Name" required maxlength="80" />
+            <button class="outline">Rename</button>
+        </form>
+    }
+</details>
+<h2>Member access</h2>
+<p>Search accounts by email. Verify the account owner before granting access. Up to 50 matches appear here.</p>
+<form class="actions" method="get">
+    <input asp-for="Search" type="search" aria-label="Account email" placeholder="Account email" />
+    <button class="outline">Find member</button>
+</form>
+@foreach (var member in Model.Members)
+{
+    var teacher = member.Roles.Contains("Teacher");
+    <div class="entry row">
+        <div><strong>@member.Name</strong><p>@member.Email · @(member.Roles.Contains("Admin") ? "Admin" : teacher ? "Teacher" : "Student")</p></div>
+        @if (!member.Roles.Contains("Admin") && !string.IsNullOrEmpty(member.Email))
+        {
+            <div class="actions">
+                <form asp-action="Suspend" asp-route-id="@member.Id" method="post" data-confirm="Change sign-in access for @member.Email?">
+                    <button class="danger" name="suspend" value="@(!member.Suspended ? "true" : "false")">@(member.Suspended ? "Restore account" : "Suspend account")</button>
+                </form>
+                <form asp-action="Teacher" asp-route-id="@member.Id" method="post">
+                    <button class="outline" name="enable" value="@(!teacher ? "true" : "false")">@(teacher ? "Remove teacher access" : "Grant teacher access")</button>
+                </form>
+            </div>
+        }
+    </div>
+}

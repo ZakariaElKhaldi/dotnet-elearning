@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: elearning
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "elearning"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PublicUrl: ${PublicUrl:-}
+      Authentication__Google__ClientId: ${Authentication__Google__ClientId:-}
+      Authentication__Google__ClientSecret: ${Authentication__Google__ClientSecret:-}
+      Smtp__Host: ${Smtp__Host:-}
+      Smtp__From: ${Smtp__From:-}
+      Smtp__Port: ${Smtp__Port:-587}
+      Smtp__Username: ${Smtp__Username:-}
+      Smtp__Password: ${Smtp__Password:-}
+      ConnectionStrings__DefaultConnection: "Host=db;Database=elearning;Username=postgres;Password=${DB_PASSWORD}"
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+    ports:
+      - "3000:8080"
+volumes:
+  data:
+  keys:

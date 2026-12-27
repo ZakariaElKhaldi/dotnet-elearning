@@ -49,6 +49,7 @@
         <nav class="el-wrap" aria-label="Main">
             <a class="brand" href="#home"><img width="42" height="42" src="~/images/book.svg" alt="" />eLearning</a>
             <div class="links" id="links">
+                <a asp-controller="Courses" asp-action="Index">Courses</a>
                 <a href="#lessons">Mini lessons</a>
                 <a href="#tips">Study tips</a>
                 <a href="#faq">FAQ</a>
@@ -56,6 +57,7 @@
             <div class="account">
                 @if (signedIn)
                 {
+                    <a asp-controller="Learning" asp-action="Index">My learning</a>
                     <form asp-controller="Account" asp-action="LogOut" method="post">
                         <button class="el-action">Sign out</button>
                     </form>
@@ -76,11 +78,11 @@
             <img class="scene" src="~/images/trail.webp" asp-append-version="true" width="2560" height="1216" fetchpriority="high" alt="" />
             <div class="el-wrap">
                 <h1 id="headline">Small steps.<br /><em>Big leaps.</em></h1>
-                <p>Learn to read a map, find the North Star, and plan a hike in three short lessons.</p>
+                <p>Explore full courses or try a short lesson on maps, stars and planning a hike.</p>
                 <div class="actions">
                     @if (signedIn)
                     {
-                        <a class="el-action" href="#lessons">Explore lessons <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+                        <a class="el-action" asp-controller="Courses" asp-action="Index">Browse courses <svg class="el-icon" aria-hidden="true"><use href="#arrow"/></svg></a>
                     }
                     else
                     {

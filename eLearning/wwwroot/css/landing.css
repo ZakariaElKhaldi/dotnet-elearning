@@ -126,7 +126,7 @@ dialog [role=status] p, .result { margin-top: 16px; }
     .hero p { max-width: 39vw; }
     .actions { gap: 18px; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
     .brand { font-size: 1.3rem; gap: 6px; }
     .brand img { width: 34px; height: 34px; }
     .links { display: none; }
@@ -143,6 +143,8 @@ dialog [role=status] p, .result { margin-top: 16px; }
     }
     #menu { display: grid; place-items: center; margin-right: -10px; }
     .account { gap: 18px; }
+}
+@media (max-width: 900px) {
     .hero { padding-block: 44px 27vw; }
     .hero p { max-width: 44vw; margin-block: 20px 24px; }
     .actions { font-size: .9rem; }
@@ -154,7 +156,7 @@ dialog [role=status] p, .result { margin-top: 16px; }
 }
 @media (max-width: 700px) {
     nav { min-height: 68px; font-size: .9rem; }
-    .account > .el-action { display: none; }
+    .account > .el-action, .account form { display: none; }
     .hero { padding-block: 40px 82vw; text-align: center; }
     .scene { width: 177%; right: 0; }
     .hero h1 { font-size: clamp(3.4rem,15.9vw,5.5rem); }

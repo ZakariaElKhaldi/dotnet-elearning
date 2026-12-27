@@ -1,0 +1,18 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "Profile"; }
+<form method="post" class="editor stack">
+    <span class="label">Account · @User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value</span>
+    <h1>My profile</h1>
+    <p>@User.Identity?.Name</p>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>First name<input asp-for="FirstName" required /></label>
+    <label>Last name<input asp-for="LastName" required /></label>
+    <label>Phone number<input asp-for="PhoneNumber" /></label>
+    <label>Bio<textarea asp-for="Bio" maxlength="600"></textarea></label>
+    <div class="actions"><button class="el-action">Save profile</button>
+        @if (Model.HasPassword)
+        {
+            <a asp-action="Password">Change password</a>
+        }
+    </div>
+</form>

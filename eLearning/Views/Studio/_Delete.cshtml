@@ -1,0 +1,5 @@
+@model (int CourseId, string Kind, int Item)
+<form method="post" asp-action="Delete" asp-route-id="@Model.CourseId" asp-route-kind="@Model.Kind" asp-route-item="@Model.Item"
+      data-confirm="Delete this @Model.Kind and all its contents? This cannot be undone.">
+    <button class="danger">Delete @Model.Kind</button>
+</form>

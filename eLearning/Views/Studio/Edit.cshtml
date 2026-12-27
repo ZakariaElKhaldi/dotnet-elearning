@@ -1,0 +1,12 @@
+@model CourseFormViewModel
+@{ ViewData["Title"] = "Course details"; }
+<form method="post" class="editor stack">
+    <span class="label">Teaching</span><h1>Course details</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Title<input asp-for="Title" required maxlength="120" /></label>
+    <label>Description<textarea asp-for="Description" rows="5" required maxlength="3000"></textarea></label>
+    <label>Level<select asp-for="Level" asp-items="Html.GetEnumSelectList<CourseLevel>()"></select></label>
+    <label>Category<select asp-for="CategoryId" asp-items='new SelectList(Model.Categories, "Id", "Name")' required><option value="">Choose category</option></select></label>
+    @if (Model.Categories.Count == 0) { <p>An administrator needs to create the first category.</p> }
+    <div class="actions"><button class="el-action">Save course</button><a asp-action="Index">Cancel</a></div>
+</form>
