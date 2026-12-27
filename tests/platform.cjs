@@ -153,11 +153,12 @@ async function runTests(browser) {
     await signIn(teacher, "Teacher");
     await check(teacher, "/Studio", 403);
     const studentRow = admin.locator(".entry").filter({ hasText: email("Student") });
-    admin.on("dialog", dialog => dialog.accept());
     await studentRow.getByText("Suspend account").click();
+    await button(admin, "Confirm");
     await admin.getByText("Account suspended.").waitFor();
     await check(learner, "/Learning", 302);
     await studentRow.getByText("Restore account").click();
+    await button(admin, "Confirm");
     await admin.getByText("Account restored.").waitFor();
     await signIn(learner, "Student");
     await click(learner, "Profile");

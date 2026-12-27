@@ -52,3 +52,6 @@ small { display: block; margin-top: 7px; }
 .el-page .password button { position: absolute; inset: 4px 4px 4px auto; width: auto; border: none; font-size: 13px; color: var(--el-pine); }
 .validation-summary-errors { color: #a21c32; font-size: 14px; overflow-wrap: anywhere; }
 .validation-summary-errors ul { padding-left: 18px; }
+[data-theme=dark] .el-page main, [data-theme=dark] .el-page input,
+[data-theme=dark] .el-page .password button { background:var(--surface); }
+[data-theme=dark] .el-page form > button:not(.google) { color:var(--el-paper); }

@@ -78,3 +78,20 @@
 @media (prefers-reduced-motion: reduce) {
     .el-page * { transition: none !important; animation: none !important; }
 }
+
+@media screen {
+    html[data-theme=dark] .el-page {
+        color-scheme: dark;
+        --el-paper: #102520;
+        --el-pine: #e3f6e3;
+        --el-slate: #c0d4cd;
+        --el-rule: #39574d;
+        --el-rust: #ffab7b;
+        --surface: #19362e;
+        --wash: #132e27;
+        --accent: #315749;
+    }
+    [data-theme=dark] .el-page .el-action:hover { background:#b9ddad; color:#102520; }
+    [data-theme=dark] .el-page .certificate { background:var(--surface); }
+    [data-theme=dark] .el-page .validation-summary-errors { color:#ffb995; }
+}
