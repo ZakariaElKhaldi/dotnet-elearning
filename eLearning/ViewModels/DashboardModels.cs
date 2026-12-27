@@ -2,7 +2,9 @@ using eLearning.Models;
 
 namespace eLearning.ViewModels;
 
-public record StudentCourse(Course Course, int Finished, int Total, Guid? Certificate);
+public record StudentCourse(Course Course, int Finished, int Total, Guid? Certificate, int Minutes);
+public record Dashboard(string FirstName, List<StudentCourse> Courses, int Goal, DateTime Today,
+    HashSet<DateTime> Activity, int Streak, string Tab, List<Course> Suggestions, HashSet<int> Saved);
 public record TeacherCourse(Course Course, int Students, int Completions);
 public record RosterEntry(string Name, int Lessons, int Quizzes, DateTime? Completed);
 public record StudioCourse(Outline Outline, List<RosterEntry> Students, bool CanEdit,

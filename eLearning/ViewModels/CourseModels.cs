@@ -57,7 +57,7 @@ public class ReviewViewModel
 }
 
 public record CourseListViewModel(List<Course> Courses, List<Category> Categories, string? Search,
-    int? CategoryId, CourseLevel? Level, int Page, int Total);
+    int? CategoryId, CourseLevel? Level, int Page, int Total, HashSet<int> Saved);
 
 public record Section(Chapter Chapter, List<Lesson> Lessons, List<Quiz> Quizzes);
 public record Step(int? LessonId, int? QuizId, string Title);
@@ -70,7 +70,7 @@ public record Outline(Course Course, List<Section> Sections)
     public bool Ready => Sections.Count > 0 && Sections.All(s => s.Lessons.Count > 0);
 }
 
-public record CourseDetailsViewModel(Outline Outline, bool Enrolled, List<Review> Reviews);
+public record CourseDetailsViewModel(Outline Outline, bool Enrolled, List<Review> Reviews, bool Saved, List<Course> Related);
 public record Progress(HashSet<int> Lessons, HashSet<int> Quizzes)
 {
     public bool Done(Step step) => step.LessonId is int id ? Lessons.Contains(id) : Quizzes.Contains(step.QuizId!.Value);

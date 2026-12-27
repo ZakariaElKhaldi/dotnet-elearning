@@ -1,0 +1,13 @@
+@model (Course Course, bool Saved)
+<article class="course-card">
+    <a class="tile stack" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Course.Id">
+        <partial name="_Cover" model="Model.Course" />
+        <span class="label">@Model.Course.Category?.Name · @Model.Course.Level</span>
+        <h2>@Model.Course.Title</h2>
+        <p class="excerpt">@Model.Course.Description</p>
+    </a>
+    @if (User.Identity!.IsAuthenticated)
+    {
+        <partial name="_SaveCourse" model="Model" />
+    }
+</article>

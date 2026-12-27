@@ -9,5 +9,6 @@ public class User : IdentityUser<int>
     public string? ProfilePicture { get; set; }
     public string? Bio { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int WeeklyGoal { get; set; } = 3;
     public bool IsActive { get; set; } = true;
 }

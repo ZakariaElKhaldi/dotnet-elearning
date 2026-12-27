@@ -13,6 +13,9 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<int>, i
     {
     }
 
+    public DbSet<StudyRecord> StudyRecords => Set<StudyRecord>();
+    public DbSet<CoursePost> CoursePosts => Set<CoursePost>();
+    public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Enrollment> Enrollments { get; set; }
     public DbSet<Category> Categories { get; set; }
     public DbSet<Course> Courses { get; set; }
@@ -30,6 +33,12 @@ public class ApplicationDbContext : IdentityDbContext<User, IdentityRole<int>, i
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<User>().Property(u => u.WeeklyGoal).HasDefaultValue(3);
+        builder.Entity<LessonProgress>().HasIndex(p => new { p.UserId, p.CompletedAt });
+        builder.Entity<Notification>().HasIndex(n => new { n.UserId, n.Read, n.Id });
+        builder.Entity<CoursePost>().HasIndex(p => new { p.CourseId, p.Id });
+        builder.Entity<Course>().HasIndex(c => new { c.Status, c.CategoryId, c.Level });
+        builder.Entity<QuizAttempt>().HasIndex(a => new { a.UserId, a.QuizId, a.IsPassed });
 
         builder.Entity<IdentityRole<int>>().HasData(
             new IdentityRole<int> { Id = 1, Name = "Admin", NormalizedName = "ADMIN", ConcurrencyStamp = "admin" },

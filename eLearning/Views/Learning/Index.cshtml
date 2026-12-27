@@ -1,37 +1,95 @@
-@model List<StudentCourse>
-@{ ViewData["Title"] = "My learning"; }
+@model Dashboard
+@{
+    ViewData["Title"] = "My learning";
+    var first = Model.Today.AddDays(-(((int)Model.Today.DayOfWeek + 6) % 7));
+    var days = Enumerable.Range(0, 7).Select(i => first.AddDays(i)).ToList();
+    var active = Model.Courses.Where(c => c.Certificate == null).ToList();
+    var completed = Model.Courses.Count - active.Count;
+    var tabs = new[] { ("active", "In progress"), ("saved", "Saved"), ("recent", "Recent"), ("finished", "Completed") };
+}
 <div class="row intro">
-    <div><span class="label">@Model.Count courses · @Model.Count(c => c.Certificate.HasValue) certificates</span>
-    <h1>My learning</h1></div>
-    <a class="el-action" asp-controller="Courses" asp-action="Index">Browse courses →</a>
+    <h1>Hi, @Model.FirstName</h1>
+    <a class="outline" asp-controller="Courses" asp-action="Index">Browse courses →</a>
 </div>
-@if (!Model.Any())
-{
-    <div class="split panel">
-        <div class="stack">
-            <h2>Start your first course</h2>
-            <p>Choose a subject from the library. Your lessons, quiz results and certificates will appear here.</p>
-            <a asp-controller="Courses" asp-action="Index">Explore the library →</a>
+<div class="overview">
+    <section class="resume stack">
+        @if (active.FirstOrDefault() is StudentCourse next)
+        {
+            <partial name="_Cover" model="next.Course"/>
+            <span class="label">Continue learning</span>
+            <h2>@next.Course.Title</h2>
+            <progress aria-label="Course progress" value="@next.Finished" max="@next.Total"></progress>
+            <p>@next.Finished / @next.Total activities · @next.Minutes min of lessons left</p>
+            <a class="el-action" asp-action="Play" asp-route-id="@next.Course.Id">Continue →</a>
+        }
+        else
+        {
+            <img class="cover" src="~/images/trail.webp" alt="" />
+            <h2>@(completed == 0 ? "Your first course" : "Ready for another course?")</h2>
+            <a class="el-action" asp-controller="Courses" asp-action="Index">Explore courses →</a>
+        }
+    </section>
+    <section class="panel habit">
+        <div class="row"><strong>This week</strong><span>@days.Count(Model.Activity.Contains) / @Model.Goal days</span></div>
+        <div class="week">
+            @foreach (var day in days)
+            {
+                var done = Model.Activity.Contains(day);
+                <div class="@(day == Model.Today ? "today" : "")" title="@day.ToString("ddd, MMM d") UTC">
+                    <small>@day.ToString("ddd")[0]</small>
+                    <span class="@(done ? "checked" : "")" aria-label="@(done ? "Studied" : "No activity")">@((done ? "✓" : day.Day.ToString()))</span>
+                </div>
+            }
         </div>
-        <img class="cover" src="~/images/trail.webp" alt="" />
+        <p>@Model.Streak day streak · @completed @(completed == 1 ? "certificate" : "certificates")</p>
+        <details>
+            <summary>Weekly goal</summary>
+            <form class="actions" asp-action="Goal" method="post">
+                <label>Study days <input min="1" max="7" type="number" name="days" value="@Model.Goal" required /></label>
+                <button class="outline">Update</button>
+            </form>
+            <small>Complete a lesson or pass a quiz to count a day (UTC).</small>
+        </details>
+    </section>
+</div>
+<nav class="tabs" aria-label="My courses">
+    @foreach (var (key, label) in tabs)
+    {
+        <a asp-action="Index" asp-route-tab="@key" aria-current="@(key == Model.Tab ? "page" : null)">@label</a>
+    }
+</nav>
+@if (Model.Tab is "active" or "finished")
+{
+    <div class="grid">
+        @foreach (var item in Model.Courses.Where(c => (c.Certificate != null) == (Model.Tab == "finished")))
+        {
+            <article class="tile stack">
+                <partial name="_Cover" model="item.Course"/>
+                <h2>@item.Course.Title</h2>
+                <progress aria-label="Activities" value="@item.Finished" max="@item.Total"></progress>
+                <div class="actions">
+                    <a asp-action="Play" asp-route-id="@item.Course.Id">@(item.Certificate.HasValue ? "Review course" : "Open course") →</a>
+                    @if (item.Certificate.HasValue)
+                    {
+                        <a asp-action="Certificate" asp-route-code="@item.Certificate">Certificate</a>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+    @if (Model.Tab == "finished" && completed == 0) { <p>No completed courses yet.</p> }
+}
+@if (Model.Suggestions.Count > 0)
+{
+    @if (Model.Tab == "active") { <h2>Explore next</h2> }
+    <div class="grid">
+        @foreach (var course in Model.Suggestions)
+        {
+            <partial name="_CourseTile" model="(course, Model.Saved.Contains(course.Id))" />
+        }
     </div>
 }
-<div class="grid">
-    @foreach (var item in Model)
-    {
-        <article class="tile stack">
-            <partial name="_Cover" model="item.Course" />
-            <span class="label">@item.Course.Category?.Name · @item.Course.Level</span>
-            <h2>@item.Course.Title</h2>
-            <progress aria-label="Completed activities" value="@item.Finished" max="@item.Total"></progress>
-            <p>@item.Finished of @item.Total activities complete</p>
-            <div class="actions">
-                <a asp-action="Play" asp-route-id="@item.Course.Id">@(item.Certificate.HasValue ? "Review course" : "Continue") →</a>
-                @if (item.Certificate.HasValue)
-                {
-                    <a asp-action="Certificate" asp-route-code="@item.Certificate">Certificate</a>
-                }
-            </div>
-        </article>
-    }
-</div>
+else if (Model.Tab is "saved" or "recent")
+{
+    <p>@(Model.Tab == "saved" ? "No saved courses." : "No recent courses.") <a asp-controller="Courses" asp-action="Index">Explore courses →</a></p>
+}
