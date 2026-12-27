@@ -43,3 +43,44 @@ function clearBusy() {
     document.querySelectorAll("[data-sending]").forEach(form => delete form.dataset.sending);
 }
 window.addEventListener("pageshow", clearBusy);
+
+for (const form of document.querySelectorAll(".track")) {
+    fetch(form.action, { method: "POST", body: new FormData(form), keepalive: true }).catch(() => {});
+}
+for (const form of document.querySelectorAll(".save")) {
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        const body = new FormData(form, button);
+        button.disabled = true;
+        try {
+            const response = await fetch(form.action, { method: "POST", body, headers: {"X-Requested-With":"fetch"} });
+            const { saved } = await response.json();
+            button.setAttribute("aria-pressed", saved);
+            button.value = String(!saved);
+            button.title = saved ? "Remove from saved" : "Save course";
+            if (!saved && new URLSearchParams(location.search).get("tab") === "saved") location.reload();
+        } catch {
+            button.disabled = false;
+            const hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "save";
+            hidden.value = button.value;
+            form.append(hidden);
+            form.submit();
+        } finally { button.disabled = false; }
+    });
+}
+const filters = document.querySelector(".filters");
+try {
+    const filterKey = "courses-filter-" + document.body.dataset.user;
+    if (filters) {
+        if (location.search) sessionStorage.setItem(filterKey, location.search);
+        else sessionStorage.removeItem(filterKey);
+    }
+    if (sessionStorage.getItem(filterKey)) {
+        for (const a of document.querySelectorAll('a[href="/Courses"]:not([data-clear])')) {
+            a.search = sessionStorage.getItem(filterKey);
+        }
+    }
+} catch { /* URLs still carry the filters. */ }

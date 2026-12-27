@@ -15,18 +15,15 @@ public class LearningController(ApplicationDbContext db, Curriculum curriculum, 
         (e.Course.Status == CourseStatus.Published || e.Course.Status == CourseStatus.Archived));
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromServices] StudentHome home, string? tab) =>
+        View(await home.LoadAsync(UserId, MyCourses, tab));
+
+    [HttpPost]
+    public async Task<IActionResult> Goal(int days)
     {
-        var courses = await MyCourses.Include(e => e.Course).ThenInclude(c => c.Category)
-            .OrderByDescending(e => e.EnrolledAt)
-            .Select(e => new StudentCourse(e.Course,
-                db.LessonProgress.Count(p => p.UserId == UserId && p.IsCompleted && p.Lesson.Chapter.CourseId == e.CourseId)
-                + db.QuizAttempts.Where(a => a.UserId == UserId && a.IsPassed && a.Quiz.Chapter.CourseId == e.CourseId)
-                    .Select(a => a.QuizId).Distinct().Count(),
-                db.Lessons.Count(l => l.Chapter.CourseId == e.CourseId) + db.Quizzes.Count(q => q.Chapter.CourseId == e.CourseId),
-                db.Certificates.Where(c => c.UserId == UserId && c.CourseId == e.CourseId)
-                    .Select(c => (Guid?)c.CertificateCode).FirstOrDefault())).ToListAsync();
-        return View(courses);
+        if (days is < 1 or > 7) return BadRequest();
+        await db.Users.Where(u => u.Id == UserId).ExecuteUpdateAsync(u => u.SetProperty(x => x.WeeklyGoal, days));
+        return Notice("Goal updated.", nameof(Index));
     }
 
     [HttpGet]

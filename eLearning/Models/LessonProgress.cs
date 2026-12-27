@@ -8,5 +8,6 @@ public class LessonProgress
     public Lesson Lesson { get; set; } = null!;
     public bool IsCompleted { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public string? Note { get; set; }
     public int LastWatchedSecond { get; set; }
 }

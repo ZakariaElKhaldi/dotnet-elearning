@@ -1,0 +1,8 @@
+@model (Course Course, bool Saved)
+<form class="save" asp-controller="Courses" asp-action="Save" asp-route-id="@Model.Course.Id" method="post">
+    <input type="hidden" name="back" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <button name="save" value="@(Model.Saved ? "false" : "true")" title="@(Model.Saved ? "Remove from saved" : "Save course")"
+            aria-label="Save @Model.Course.Title" aria-pressed="@(Model.Saved ? "true" : "false")">
+        <svg class="el-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+    </button>
+</form>

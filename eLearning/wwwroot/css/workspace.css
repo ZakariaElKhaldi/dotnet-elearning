@@ -62,3 +62,32 @@
     @keyframes waiting { to { opacity:.6; } }
 }
 @media print { .crumb,.skip,#confirm { display:none; } }
+
+.course-card { position:relative; min-width:0; }
+.course-card .tile { max-width:none !important; }
+.save { position:absolute; top:12px; right:12px; }
+.save button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#fffbf1; color:#103f36; }
+.save button[aria-pressed=true] svg { fill:currentColor; }
+.overview { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr); gap:var(--el-gap); }
+.resume { position:relative; isolation:isolate; overflow:hidden; background:#fffbf1; border-radius:24px; padding:clamp(22px,3vw,46px); justify-content:center; min-height:290px; border:1px solid var(--el-rule); color:#103f36; }
+.resume .cover { position:absolute; inset:0; height:100%; z-index:-2; object-position:75%; }
+.resume::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#fffbf1 5%,#fffbf1eb 32%,#fffbf190 58%,transparent 85%); z-index:-1; }
+.resume h2 { max-width:65%; font-size:clamp(1.9rem,3vw,3.25rem); }
+.resume p,.resume .label { color:#134339; background:#fffbf1ec; border-radius:6px; padding:1px 6px; font-size:.85rem; }
+.resume .el-action { color:white; background:#103f36; }
+.resume progress { width:50%; accent-color:#103f36; }
+.habit { margin:0; display:flex; flex-direction:column; justify-content:center; gap:18px; padding:24px; }
+.week { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:4px; }
+.week span { margin:5px auto; display:grid; place-items:center; border-radius:50%; width:min(100%,40px); aspect-ratio:1; font-size:.85rem; background:var(--wash); }
+.week .today span { outline:2px solid var(--el-rust); }
+.week .checked { background:var(--el-pine); color:var(--el-paper); }
+.tabs { justify-content:flex-start; gap:22px; margin:32px 0 24px; min-height:0; padding:0; border-bottom:1px solid var(--el-rule); }
+.tabs a { padding:12px 0; font-size:.94rem; border-bottom:3px solid transparent; }
+.tabs a[aria-current] { border-color:var(--el-rust); color:var(--el-rust); }
+@media (max-width:780px) {
+    .overview { grid-template-columns:minmax(0,1fr); }
+    .habit { gap:8px; }
+    .tabs { gap:14px; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
+    .tabs a { font-size:.82rem; }
+    .resume { min-height:230px; }
+}

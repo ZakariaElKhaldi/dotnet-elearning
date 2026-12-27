@@ -311,7 +311,13 @@ namespace eLearning.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Feedback")
+                        .HasColumnType("text");
+
                     b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ReplacesId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Status")
@@ -336,10 +342,48 @@ namespace eLearning.Migrations
 
                     b.HasIndex("TeacherId");
 
+                    b.HasIndex("Status", "CategoryId", "Level");
+
                     b.ToTable("Courses", t =>
                         {
                             t.HasCheckConstraint("CK_Course_Published", "\"Status\" <> 2 OR (\"TeacherId\" IS NOT NULL AND \"CategoryId\" IS NOT NULL)");
                         });
+                });
+
+            modelBuilder.Entity("eLearning.Models.CoursePost", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Announcement")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reply")
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("CourseId", "Id");
+
+                    b.ToTable("CoursePosts");
                 });
 
             modelBuilder.Entity("eLearning.Models.Enrollment", b =>
@@ -422,11 +466,48 @@ namespace eLearning.Migrations
                     b.Property<int>("LastWatchedSecond")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
                     b.HasKey("UserId", "LessonId");
 
                     b.HasIndex("LessonId");
 
+                    b.HasIndex("UserId", "CompletedAt");
+
                     b.ToTable("LessonProgress");
+                });
+
+            modelBuilder.Entity("eLearning.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Read")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Read", "Id");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("eLearning.Models.Question", b =>
@@ -436,6 +517,9 @@ namespace eLearning.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text");
 
                     b.Property<int>("OrderIndex")
                         .HasColumnType("integer");
@@ -524,7 +608,7 @@ namespace eLearning.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "QuizId", "IsPassed");
 
                     b.ToTable("QuizAttempts");
                 });
@@ -592,6 +676,36 @@ namespace eLearning.Migrations
                         .IsUnique();
 
                     b.ToTable("StudentAnswers");
+                });
+
+            modelBuilder.Entity("eLearning.Models.StudyRecord", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("QuizId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Saved")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("StudiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ViewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("StudyRecords");
                 });
 
             modelBuilder.Entity("eLearning.Models.User", b =>
@@ -672,6 +786,11 @@ namespace eLearning.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<int>("WeeklyGoal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
 
                     b.HasKey("Id");
 
@@ -793,6 +912,25 @@ namespace eLearning.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("eLearning.Models.CoursePost", b =>
+                {
+                    b.HasOne("eLearning.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("eLearning.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("eLearning.Models.Enrollment", b =>
                 {
                     b.HasOne("eLearning.Models.Course", "Course")
@@ -838,6 +976,17 @@ namespace eLearning.Migrations
                         .IsRequired();
 
                     b.Navigation("Lesson");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("eLearning.Models.Notification", b =>
+                {
+                    b.HasOne("eLearning.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
@@ -928,6 +1077,25 @@ namespace eLearning.Migrations
                     b.Navigation("Question");
 
                     b.Navigation("QuizAttempt");
+                });
+
+            modelBuilder.Entity("eLearning.Models.StudyRecord", b =>
+                {
+                    b.HasOne("eLearning.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("eLearning.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

@@ -27,7 +27,14 @@
             <form asp-action="Enroll" asp-route-id="@course.Id" method="post"><button class="el-action">Enroll in course →</button></form>
         }
     </div>
-    <partial name="_Cover" model="course" />
+    <div class="course-card">
+        <partial name="_Cover" model="course" />
+        @if (User.Identity!.IsAuthenticated)
+        {
+            <partial name="_SaveCourse" model="(course, Model.Saved)" />
+            <form hidden class="track" asp-action="Viewed" asp-route-id="@course.Id" method="post"></form>
+        }
+    </div>
 </div>
 <h2>Course outline</h2>
 <p>Complete every lesson and pass each quiz to earn a certificate.</p>
@@ -54,4 +61,18 @@ else
     {
         <article class="entry"><strong>@review.User.FirstName · @review.Rating/5</strong><p>@review.Comment</p></article>
     }
+}
+
+@if (Model.Related.Count > 0)
+{
+    <h2>Similar courses</h2>
+    <div class="grid">
+        @foreach (var related in Model.Related)
+        {
+            <a class="tile stack" asp-action="Details" asp-route-id="@related.Id">
+                <partial name="_Cover" model="related" />
+                <h3>@related.Title</h3>
+            </a>
+        }
+    </div>
 }

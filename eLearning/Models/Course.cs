@@ -6,6 +6,8 @@ public class Course
     public required string Title { get; set; }
     public required string Description { get; set; }
     public string? ThumbnailUrl { get; set; }
+    public string? Feedback { get; set; }
+    public int? ReplacesId { get; set; }
     public CourseLevel Level { get; set; }
     public CourseStatus Status { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
