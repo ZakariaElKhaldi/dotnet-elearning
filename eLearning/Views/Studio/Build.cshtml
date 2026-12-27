@@ -22,6 +22,10 @@
             }
         </div>
     }
+    @if (course.Status is CourseStatus.Published or CourseStatus.Archived)
+    {
+        <a asp-controller="Community" asp-action="Discuss" asp-route-id="@id">Class discussion</a>
+    }
     @if (Model.CanEdit)
     {
         <div class="actions">

@@ -111,3 +111,14 @@
 .prose p + p { margin-top:1em }
 .editor output { font-size:.85rem }
 .editor output:empty, .editor [hidden] { display:none }
+
+.inbox { display:grid; place-items:center; width:44px; height:44px; position:relative }
+.inbox.unread::after { content:""; position:absolute; top:7px; right:8px; width:10px; height:10px; border-radius:50%; background:var(--el-rust); border:2px solid var(--el-paper) }
+.post { white-space:pre-wrap }
+.badges { display:flex; gap:6px; flex-wrap:wrap }
+.badges span { font-weight:700; font-size:.8rem; color:#103f36; background:#fedb9e; padding:6px 10px; border-radius:18px }
+@media (max-width:390px) {
+    .workspace .brand { font-size:1rem; gap:4px }
+    .workspace .tools { gap:3px }
+    .workspace .links a { font-size:.66rem }
+}

@@ -124,6 +124,15 @@ public class AdminController(ApplicationDbContext db, UserManager<User> users, C
             return Notice("Include a reason for returning the course.", nameof(Index));
         course.Feedback = decision == "return" ? feedback!.Trim() : null;
         course.Status = next.Value;
+        if (course.TeacherId is int owner)
+        {
+            var result = decision == "return" ? "Edits requested" : next.Value.ToString();
+            db.Notifications.Add(new Notification
+            {
+                UserId = owner, Message = $"{result} · {course.Title}",
+                Path = Url.Action("Build", "Studio", new { id })!
+            });
+        }
         await db.SaveChangesAsync();
         return Notice("Course status updated.", nameof(Index));
     }

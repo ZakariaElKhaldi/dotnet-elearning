@@ -14,3 +14,4 @@ public record Member(int Id, string Name, string Email, List<string> Roles, bool
 public record AdminDashboard(int UserCount, int EnrollmentCount, List<Course> Courses,
     List<Category> Categories, List<Member> Members, string? Search, int MemberPage, int MemberCount,
     int CoursePage, int CourseCount, string? Filter, CourseStatus? Status, int Published, int Completed);
+public record Discussion(Course Course, bool Staff, List<CoursePost> Posts, bool Single);

@@ -18,6 +18,22 @@ public class LearningController(ApplicationDbContext db, Curriculum curriculum, 
     public async Task<IActionResult> Index([FromServices] StudentHome home, string? tab) =>
         View(await home.LoadAsync(UserId, MyCourses, tab));
 
+    [HttpGet]
+    public IActionResult Reminder(TimeOnly? time)
+    {
+        if (time == null) return BadRequest();
+        var stamp = DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ", System.Globalization.CultureInfo.InvariantCulture);
+        var start = DateTime.UtcNow.Date.AddDays(1).Add(time.Value.ToTimeSpan())
+            .ToString("yyyyMMddTHHmmss", System.Globalization.CultureInfo.InvariantCulture);
+        // A floating local time follows the learner's calendar timezone.
+        var calendar = string.Join("\r\n", "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//eLearning//Study//EN",
+            "BEGIN:VEVENT", $"UID:{Guid.NewGuid()}@elearning", $"DTSTAMP:{stamp}", $"DTSTART:{start}",
+            "DURATION:PT15M", "RRULE:FREQ=DAILY", "SUMMARY:Study with eLearning", "BEGIN:VALARM",
+            "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Study with eLearning", "END:VALARM",
+            "END:VEVENT", "END:VCALENDAR", "");
+        return File(System.Text.Encoding.UTF8.GetBytes(calendar), "text/calendar", "study.ics");
+    }
+
     [HttpPost]
     public async Task<IActionResult> Goal(int days)
     {
