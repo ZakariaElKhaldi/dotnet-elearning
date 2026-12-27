@@ -1,3 +1,22 @@
+@using System.Security.Claims
+@{
+    var signedIn = User.Identity!.IsAuthenticated;
+    var sectionName = ViewContext.RouteData.Values["controller"]?.ToString();
+    var links = new List<(string Controller, string Label, string Path)>
+    {
+        ("Courses", "Courses", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z")
+    };
+    if (signedIn)
+    {
+        links.Insert(0, ("Learning", "My learning", "M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"));
+        if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
+            links.Add(("Studio", "Teaching", "M3 4h18v13H3zM8 21l4-4 4 4M7 9h10M7 12h5"));
+        if (User.IsInRole("Admin"))
+            links.Add(("Admin", "Admin", "M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 12l3 3 5-6"));
+        links.Add(("Profile", "Profile", "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2"));
+    }
+    var parent = links.FirstOrDefault(l => l.Controller == sectionName);
+}
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,47 +25,59 @@
     <meta name="referrer" content="no-referrer" />
     <title>@ViewData["Title"] · eLearning</title>
     <link rel="icon" href="~/images/book.svg" />
+    <partial name="_Theme" />
     <link rel="stylesheet" href="~/css/system.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/platform.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <script src="~/js/platform.js" asp-append-version="true" defer></script>
+    <script src="~/js/workspace.js" asp-append-version="true" defer></script>
 </head>
-<body class="el-page platform">
-    <header>
+<body class="el-page platform @(signedIn ? "workspace" : "")" data-user="@User.FindFirstValue(ClaimTypes.NameIdentifier)">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="rail">
         <nav aria-label="Main" class="el-wrap">
             <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/images/book.svg" alt="" width="40" height="40" />eLearning</a>
             <div class="links">
-                <a asp-controller="Courses" asp-action="Index">Courses</a>
-                @if (User.Identity!.IsAuthenticated)
+                @foreach (var item in links)
                 {
-                    <a asp-controller="Learning" asp-action="Index">My learning</a>
-                    @if (User.IsInRole("Teacher") || User.IsInRole("Admin"))
-                    {
-                        <a asp-controller="Studio" asp-action="Index">Teaching</a>
-                    }
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a asp-controller="Admin" asp-action="Index">Admin</a>
-                    }
-                    <a asp-controller="Profile" asp-action="Index">Profile</a>
+                    <a asp-controller="@item.Controller" asp-action="Index" aria-current="@(sectionName == item.Controller ? "page" : null)">
+                        <svg class="el-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Path"/></svg>@item.Label
+                    </a>
                 }
             </div>
-            @if (User.Identity.IsAuthenticated)
-            {
-                <form asp-controller="Account" asp-action="LogOut" method="post"><button class="outline">Sign out</button></form>
-            }
-            else
-            {
-                <a class="el-action" asp-controller="Account" asp-action="SignIn">Sign in</a>
-            }
+            <div class="tools">
+                <button type="button" id="theme" aria-label="Dark mode" title="Dark mode">
+                    <svg class="el-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg>
+                </button>
+                @if (signedIn)
+                {
+                    <form asp-controller="Account" asp-action="LogOut" method="post"><button>Sign out</button></form>
+                }
+                else
+                {
+                    <a class="el-action" asp-controller="Account" asp-action="SignIn">Sign in</a>
+                }
+            </div>
         </nav>
     </header>
-    <main class="el-wrap">
+    <main class="el-wrap" id="content">
+        @if (parent.Controller != null && ViewContext.RouteData.Values["action"]?.ToString() != "Index")
+        {
+            <div class="crumb"><a asp-controller="@parent.Controller" asp-action="Index">@parent.Label</a> / @ViewData["Title"]</div>
+        }
         @if (TempData["Message"] is string message)
         {
-            <p class="notice" role="status">@message</p>
+            <div class="notice row" role="status"><span>@message</span><button type="button" aria-label="Dismiss">×</button></div>
         }
         @RenderBody()
     </main>
     <footer class="el-wrap row"><a asp-controller="Home" asp-action="Index">eLearning</a><a asp-controller="Home" asp-action="Privacy">Privacy</a></footer>
+    <dialog id="confirm" aria-labelledby="confirm-text">
+        <h2 id="confirm-text"></h2>
+        <form method="dialog" class="actions">
+            <button value="cancel" class="outline" autofocus>Cancel</button>
+            <button value="yes" class="el-action">Confirm</button>
+        </form>
+    </dialog>
 </body>
 </html>

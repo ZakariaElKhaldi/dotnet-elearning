@@ -4,7 +4,6 @@
     var id = course.Id;
     ViewData["Title"] = course.Title;
 }
-<a asp-action="Index">← Teaching</a>
 <div class="stack intro">
     <span class="label">@course.Status · @course.Category?.Name · @course.Level</span>
     <h1>@course.Title</h1>

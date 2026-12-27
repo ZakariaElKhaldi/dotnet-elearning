@@ -4,7 +4,6 @@
     ViewData["Title"] = course.Title;
     var minutes = Model.Outline.Sections.Sum(s => s.Lessons.Sum(l => l.DurationMinutes));
 }
-<a asp-action="Index">← Course library</a>
 <div class="split intro">
     <div class="stack">
         <span class="label">@course.Category?.Name · @course.Level</span>

@@ -19,7 +19,9 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         return View();
     }
 
-    private IActionResult AfterLogin(int? courseId) => courseId.HasValue
+    private IActionResult AfterLogin(int? courseId) =>
+        Url.IsLocalUrl(Request.Query["returnUrl"]) ? LocalRedirect(Request.Query["returnUrl"].ToString())
+        : courseId.HasValue
         ? RedirectToAction("Details", "Courses", new { id = courseId.Value })
         : RedirectToAction("Index", "Learning");
 
@@ -67,7 +69,7 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
         if (!(await sessions.GetExternalAuthenticationSchemesAsync()).Any(s => s.Name == "Google"))
             return NotFound();
 
-        var properties = sessions.ConfigureExternalAuthenticationProperties("Google", Url.Action(nameof(GoogleCallback), new { courseId }));
+        var properties = sessions.ConfigureExternalAuthenticationProperties("Google", Url.Action(nameof(GoogleCallback), new { courseId, returnUrl = Request.Query["returnUrl"].ToString() }));
         return Challenge(properties, "Google");
     }
 

@@ -6,14 +6,14 @@
 }
 @if (googleEnabled)
 {
-    <form asp-route-courseId='@ViewData["CourseId"]' asp-action="Google" method="post">
+    <form asp-route-returnUrl='@Context.Request.Query["returnUrl"]' asp-route-courseId='@ViewData["CourseId"]' asp-action="Google" method="post">
         <button class="google">
             <strong>G</strong> Continue with Google
         </button>
     </form>
     <div class="divider">or</div>
 }
-<form asp-route-courseId='@ViewData["CourseId"]' asp-action="SignIn" method="post">
+<form asp-route-returnUrl='@Context.Request.Query["returnUrl"]' asp-route-courseId='@ViewData["CourseId"]' asp-action="SignIn" method="post">
     <div asp-validation-summary="All" role="alert"></div>
     <partial name="_Email" model="Model" />
     <label asp-for="Password"></label>
@@ -21,4 +21,4 @@
     <a class="forgot" asp-action="ForgotPassword">Forgot password?</a>
     <button>Sign in</button>
 </form>
-<p>New here? <a asp-route-courseId='@ViewData["CourseId"]' asp-action="SignUp">Create account</a></p>
+<p>New here? <a asp-route-returnUrl='@Context.Request.Query["returnUrl"]' asp-route-courseId='@ViewData["CourseId"]' asp-action="SignUp">Create account</a></p>

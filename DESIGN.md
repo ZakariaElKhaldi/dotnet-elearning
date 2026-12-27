@@ -49,3 +49,11 @@ The authenticated shell lives in Views/Shared/_Layout.cshtml. It uses system.css
 ### Research notes
 
 [Canvas module navigation](https://community.canvaslms.com/xjnht99997/attachments/xjnht99997/k12blog-board/261/1/Modules_as_a_Binder%20revised.pdf) informed the chapter outline and previous/next controls. [Moodle course completion](https://docs.moodle.org/503/en/Course_completion) informed the combination of manual lesson completion and graded quizzes. [Udemy's course features](https://support.udemy.com/hc/en-us/sections/206457167-How-to-Get-Started-With-Udemy?type=student) informed independent access to reviews and printable certificates. The requirement to pass every quiz is a product decision for this platform.
+
+## Interaction rules
+
+Use the shared rail for signed-in desktop screens and labeled icons on small screens. Keep one primary action in each task area. Move occasional controls into native disclosures. Use a persistent label for every field, inline errors and a modal confirmation for destructive operations. Keep essential instructions beside the control. Reserve transient messages for results that can also be seen in the page.
+
+The theme button persists a device preference. Use the paper, pine, surface, wash, rule and accent variables for both themes. Keep the illustrated daylight scene and printed certificate on light paper. Test keyboard navigation, reduced motion, both themes and a 320px viewport. Give every drag action a button alternative.
+
+Further reading includes [GOV.UK interface writing](https://www.gov.uk/service-manual/design/writing-for-user-interfaces), [W3C WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), [Moodle course overview](https://docs.moodle.org/311/en/Course_overview), [Teachable duplication](https://support.teachable.com/en/articles/11682483-duplicate-or-delete-a-product), [Duolingo streak research](https://blog.duolingo.com/how-streaks-keep-duolingo-learners-committed-to-their-language-goals/).

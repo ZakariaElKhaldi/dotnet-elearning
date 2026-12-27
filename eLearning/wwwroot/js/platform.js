@@ -1,9 +1,4 @@
 document.querySelector("#print")?.addEventListener("click", () => window.print());
-for (const form of document.querySelectorAll("[data-confirm]")) {
-    form.addEventListener("submit", event => {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-    });
-}
 
 const video = document.querySelector("video[data-seconds]");
 if (video) {

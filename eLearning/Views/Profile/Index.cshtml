@@ -2,6 +2,7 @@
 @{ ViewData["Title"] = "Profile"; }
 <form method="post" class="editor stack">
     <span class="label">Account · @User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value</span>
+    <span class="avatar" aria-hidden="true">@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
     <h1>My profile</h1>
     <p>@User.Identity?.Name</p>
     <div asp-validation-summary="All" role="alert"></div>
