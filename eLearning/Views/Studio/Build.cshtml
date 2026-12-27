@@ -1,0 +1,104 @@
+@model StudioCourse
+@{
+    var course = Model.Outline.Course;
+    var id = course.Id;
+    ViewData["Title"] = course.Title;
+}
+<a asp-action="Index">← Teaching</a>
+<div class="stack intro">
+    <span class="label">@course.Status · @course.Category?.Name · @course.Level</span>
+    <h1>@course.Title</h1>
+    <p>@course.Description</p>
+    @if (Model.CanEdit)
+    {
+        <div class="actions">
+            <a class="outline" asp-action="Edit" asp-route-id="@id">Edit details</a>
+            <a class="el-action" asp-action="Chapter" asp-route-id="@id">Add chapter</a>
+            <partial name="_Delete" model='(id, "course", id)' />
+        </div>
+    }
+</div>
+@foreach (var section in Model.Outline.Sections)
+{
+    var chapterId = section.Chapter.Id;
+    <section class="panel">
+        <div class="row">
+            <h2>@(section.Chapter.Title)</h2>
+            @if (Model.CanEdit)
+            {
+                <div class="actions">
+                    <a asp-action="Chapter" asp-route-id="@id" asp-route-item="@chapterId">Edit chapter</a>
+                    <partial name="_Delete" model='(id, "chapter", chapterId)' />
+                </div>
+            }
+        </div>
+        @foreach (var lesson in section.Lessons)
+        {
+            <details class="entry">
+                <summary>@lesson.Title · @lesson.DurationMinutes min</summary>
+                <p class="prose">@lesson.Content</p>
+                @if (lesson.VideoUrl != null) { <a href="@lesson.VideoUrl" rel="noreferrer">Video ↗</a> }
+                @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Resource ↗</a> }
+                @if (Model.CanEdit)
+                {
+                    <div class="actions">
+                        <a asp-action="Lesson" asp-route-id="@id" asp-route-chapterId="@chapterId" asp-route-item="@lesson.Id">Edit lesson</a>
+                        <partial name="_Delete" model='(id, "lesson", lesson.Id)' />
+                    </div>
+                }
+            </details>
+        }
+        @foreach (var quiz in section.Quizzes)
+        {
+            <div class="entry row">
+                <details>
+                    <summary>Quiz · @quiz.Title · @quiz.PassingScore%</summary>
+                    @foreach (var question in Model.QuizPreviews.GetValueOrDefault(quiz.Id, []))
+                    {
+                        <strong>@question.Text</strong>
+                        <ul>
+                            @foreach (var option in question.Options)
+                            {
+                                <li>@option.Text @(option.IsCorrect ? "✓ Correct" : "")</li>
+                            }
+                        </ul>
+                    }
+                </details>
+                @if (Model.CanEdit)
+                {
+                    <div class="actions">
+                        <a asp-action="Quiz" asp-route-id="@id" asp-route-chapterId="@chapterId" asp-route-item="@quiz.Id">Edit quiz</a>
+                        <partial name="_Delete" model='(id, "quiz", quiz.Id)' />
+                    </div>
+                }
+            </div>
+        }
+        @if (Model.CanEdit)
+        {
+            <div class="actions">
+                <a class="outline" asp-action="Lesson" asp-route-id="@id" asp-route-chapterId="@chapterId">Add lesson</a>
+                <a asp-action="Quiz" asp-route-id="@id" asp-route-chapterId="@chapterId">Add quiz</a>
+            </div>
+        }
+    </section>
+}
+@if (Model.CanEdit)
+{
+    <form asp-action="RequestReview" asp-route-id="@id" method="post" class="stack">
+        <p>Each chapter needs a lesson. Submitting locks the curriculum for review. Published courses stay fixed for enrolled students.</p>
+        <button class="el-action" disabled="@(!Model.Outline.Ready)">Submit for review</button>
+    </form>
+}
+@if (User.IsInRole("Admin"))
+{
+    <a asp-controller="Admin" asp-action="Index">Go to moderation →</a>
+}
+<h2>Student progress</h2>
+@if (Model.Students.Count == 0) { <p>No enrollments yet.</p> }
+@foreach (var student in Model.Students)
+{
+    <div class="entry row">
+        <strong>@student.Name</strong><span>@student.Lessons lessons · @student.Quizzes quizzes passed</span>
+        <span>@(student.Completed.HasValue ? "Completed" : "In progress")</span>
+    </div>
+}

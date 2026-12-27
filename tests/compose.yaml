@@ -1,0 +1,24 @@
+name: elearning-tests
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Set TEST_DB_PASSWORD}
+      POSTGRES_DB: platform_qa
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "platform_qa"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  web:
+    build: ..
+    container_name: elearn-check
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Database=platform_qa;Username=postgres;Password=${TEST_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:5281:8080"

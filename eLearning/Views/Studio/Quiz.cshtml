@@ -1,0 +1,34 @@
+@model QuizFormViewModel
+@{ ViewData["Title"] = "Quiz"; }
+<form method="post" class="editor stack" id="quiz">
+    <span class="label">Course builder</span><h1>Quiz</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Title<input asp-for="Title" maxlength="120" required /></label>
+    <label>Passing score (%)<input asp-for="PassingScore" min="1" max="100" required /></label>
+    <p>Choose one correct answer per question. Each question is worth one point.</p>
+    <div id="questions" class="stack wide">
+        @for (int i = 0; i < Model.Questions.Count; i++)
+        {
+            <fieldset class="stack wide">
+                <legend>Question @(i + 1)</legend>
+                <label>Prompt<input name="Questions[@i].Text" value="@Model.Questions[i].Text" required maxlength="500" /></label>
+                <div class="options wide">
+                    @for (int j = 0; j < Model.Questions[i].Answers.Count; j++)
+                    {
+                        <div class="choice">
+                            <input type="radio" name="Questions[@i].CorrectAnswerIndex" value="@j" checked="@(Model.Questions[i].CorrectAnswerIndex == j)" aria-label="Correct answer @(j+1)" required />
+                            <input name="Questions[@i].Answers[@j]" value="@Model.Questions[i].Answers[j]" required maxlength="300" aria-label="Answer @(j+1)" />
+                        </div>
+                    }
+                </div>
+                <div class="actions">
+                    <button class="outline" type="button" data-edit="add">Add answer</button>
+                    <button type="button" data-edit="trim">Remove last answer</button>
+                    <button type="button" class="danger" data-edit="remove">Remove question</button>
+                </div>
+            </fieldset>
+        }
+    </div>
+    <button type="button" class="outline" data-edit="new">Add question</button>
+    <div class="actions"><button class="el-action">Save quiz</button><a asp-action="Build" asp-route-id="@ViewContext.RouteData.Values["id"]">Cancel</a></div>
+</form>

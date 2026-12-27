@@ -8,17 +8,25 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace eLearning.Controllers;
 
-[AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class AccountController(UserManager<User> users, SignInManager<User> sessions,
     IConfiguration config, ILogger<AccountController> logger) : Controller
 {
     [HttpGet]
-    public IActionResult SignUp() => View();
+    public IActionResult SignUp(int? courseId)
+    {
+        ViewData["CourseId"] = courseId;
+        return View();
+    }
+
+    private IActionResult AfterLogin(int? courseId) => courseId.HasValue
+        ? RedirectToAction("Details", "Courses", new { id = courseId.Value })
+        : RedirectToAction("Index", "Learning");
 
     [HttpPost]
-    public async Task<IActionResult> SignUp(SignUpModel model)
+    public async Task<IActionResult> SignUp(SignUpModel model, int? courseId)
     {
+        ViewData["CourseId"] = courseId;
         if (!ModelState.IsValid) return View(model);
 
         var user = new User
@@ -36,31 +44,41 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
             return View(model);
         }
 
+        if (!(await users.AddToRoleAsync(user, "Student")).Succeeded)
+        {
+            await users.DeleteAsync(user);
+            ModelState.AddModelError("", "Registration could not be completed. Please try again.");
+            return View(model);
+        }
         await sessions.SignInAsync(user, false);
-        return RedirectToAction("Index", "Home");
+        return AfterLogin(courseId);
     }
 
     [HttpGet]
-    public IActionResult SignIn() => View();
+    public IActionResult SignIn(int? courseId)
+    {
+        ViewData["CourseId"] = courseId;
+        return View();
+    }
 
     [HttpPost]
-    public async Task<IActionResult> Google()
+    public async Task<IActionResult> Google(int? courseId)
     {
         if (!(await sessions.GetExternalAuthenticationSchemesAsync()).Any(s => s.Name == "Google"))
             return NotFound();
 
-        var properties = sessions.ConfigureExternalAuthenticationProperties("Google", Url.Action(nameof(GoogleCallback)));
+        var properties = sessions.ConfigureExternalAuthenticationProperties("Google", Url.Action(nameof(GoogleCallback), new { courseId }));
         return Challenge(properties, "Google");
     }
 
     [HttpGet]
-    public async Task<IActionResult> GoogleCallback()
+    public async Task<IActionResult> GoogleCallback(int? courseId)
     {
         var info = await sessions.GetExternalLoginInfoAsync();
         if (info == null) return RedirectToAction(nameof(SignIn));
 
         var login = await sessions.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, false);
-        if (login.Succeeded) return RedirectToAction("Index", "Home");
+        if (login.Succeeded) return AfterLogin(courseId);
 
         var email = info.Principal.FindFirstValue(ClaimTypes.Email);
         if (!login.IsLockedOut && email != null && await users.FindByEmailAsync(email) == null)
@@ -74,10 +92,11 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
             };
             if ((await users.CreateAsync(user)).Succeeded)
             {
-                if ((await users.AddLoginAsync(user, info)).Succeeded)
+                if ((await users.AddLoginAsync(user, info)).Succeeded
+                    && (await users.AddToRoleAsync(user, "Student")).Succeeded)
                 {
                     await sessions.SignInAsync(user, false);
-                    return RedirectToAction("Index", "Home");
+                    return AfterLogin(courseId);
                 }
                 await users.DeleteAsync(user);
             }
@@ -88,13 +107,14 @@ public class AccountController(UserManager<User> users, SignInManager<User> sess
     }
 
     [HttpPost]
-    public async Task<IActionResult> SignIn(SignInModel model)
+    public async Task<IActionResult> SignIn(SignInModel model, int? courseId)
     {
+        ViewData["CourseId"] = courseId;
         if (!ModelState.IsValid) return View(model);
 
         var result = await sessions.PasswordSignInAsync(model.Email.Trim(), model.Password,
             isPersistent: false, lockoutOnFailure: true);
-        if (result.Succeeded) return RedirectToAction("Index", "Home");
+        if (result.Succeeded) return AfterLogin(courseId);
 
         ModelState.AddModelError("", "Unable to sign in. Check your email and password or try again later.");
         return View(model);

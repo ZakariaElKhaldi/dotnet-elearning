@@ -1,0 +1,9 @@
+@model ChapterFormViewModel
+@{ ViewData["Title"] = "Chapter"; }
+<form method="post" class="editor stack">
+    <span class="label">Course builder</span><h1>Chapter</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Title<input asp-for="Title" required maxlength="120" /></label>
+    <label>Position<input asp-for="OrderIndex" min="1" required /></label>
+    <div class="actions"><button class="el-action">Save chapter</button><a asp-action="Build" asp-route-id="@ViewContext.RouteData.Values["id"]">Cancel</a></div>
+</form>

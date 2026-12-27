@@ -1,0 +1,37 @@
+@model List<StudentCourse>
+@{ ViewData["Title"] = "My learning"; }
+<div class="row intro">
+    <div><span class="label">@Model.Count courses · @Model.Count(c => c.Certificate.HasValue) certificates</span>
+    <h1>My learning</h1></div>
+    <a class="el-action" asp-controller="Courses" asp-action="Index">Browse courses →</a>
+</div>
+@if (!Model.Any())
+{
+    <div class="split panel">
+        <div class="stack">
+            <h2>Start your first course</h2>
+            <p>Choose a subject from the library. Your lessons, quiz results and certificates will appear here.</p>
+            <a asp-controller="Courses" asp-action="Index">Explore the library →</a>
+        </div>
+        <img class="cover" src="~/images/trail.webp" alt="" />
+    </div>
+}
+<div class="grid">
+    @foreach (var item in Model)
+    {
+        <article class="tile stack">
+            <partial name="_Cover" model="item.Course" />
+            <span class="label">@item.Course.Category?.Name · @item.Course.Level</span>
+            <h2>@item.Course.Title</h2>
+            <progress aria-label="Completed activities" value="@item.Finished" max="@item.Total"></progress>
+            <p>@item.Finished of @item.Total activities complete</p>
+            <div class="actions">
+                <a asp-action="Play" asp-route-id="@item.Course.Id">@(item.Certificate.HasValue ? "Review course" : "Continue") →</a>
+                @if (item.Certificate.HasValue)
+                {
+                    <a asp-action="Certificate" asp-route-code="@item.Certificate">Certificate</a>
+                }
+            </div>
+        </article>
+    }
+</div>

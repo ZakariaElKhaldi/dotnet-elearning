@@ -36,3 +36,16 @@ The panorama is drawn from coordinates and seeded variation in `tools/landscape.
 The logo and lesson illustrations are hand-coded SVGs in `eLearning/wwwroot/images`. Use the sun disk, pine silhouettes, cream paper and warm orange details to tie new artwork together. Avoid text in art. Link the local fonts and preserve their licenses when moving them.
 
 To reuse the system in Razor, use `el-wrap` for aligned content, `el-action` for a primary button or link, and `el-icon` for 24-unit stroke icons. Use the landing page as a reference for the native lesson dialog and FAQ disclosures. Keep page-specific rules out of system.css. Check that a new stylesheet does not inherit Bootstrap resets unintentionally.
+
+## Platform pages
+
+The authenticated shell lives in Views/Shared/_Layout.cshtml. It uses system.css and platform.css. The public library uses the same shell. Account forms use system.css with account.css for their narrower single-column layout. Keep the home page's introductory challenges separate from enrolled coursework.
+
+- Library tiles reuse _Cover.cshtml. Use a 21:11 illustration with a subject and level, concise summary and one clear action.
+- Learning pages use a two-column outline and activity. Below 720px the activity comes first. Show completed counts and checkmarks alongside the progress bar. Put grading feedback above the next action.
+- Teaching forms group related fields and keep the chapter context in the route. Reserve destructive styling for removal and access changes. When adding an admin command, check authorization in the controller and provide an explicit form action.
+- Certificates use a print layout with controls and navigation hidden. Keep long course titles and names readable at 320px.
+
+### Research notes
+
+[Canvas module navigation](https://community.canvaslms.com/xjnht99997/attachments/xjnht99997/k12blog-board/261/1/Modules_as_a_Binder%20revised.pdf) informed the chapter outline and previous/next controls. [Moodle course completion](https://docs.moodle.org/503/en/Course_completion) informed the combination of manual lesson completion and graded quizzes. [Udemy's course features](https://support.udemy.com/hc/en-us/sections/206457167-How-to-Get-Started-With-Udemy?type=student) informed independent access to reviews and printable certificates. The requirement to pass every quiz is a product decision for this platform.

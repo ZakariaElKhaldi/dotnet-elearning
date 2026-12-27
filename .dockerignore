@@ -1,0 +1,9 @@
+.git
+.env*
+**/bin
+**/obj
+**/appsettings.Local.json
+.local-sdk
+
+node_modules
+*.dump

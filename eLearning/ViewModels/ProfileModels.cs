@@ -4,6 +4,9 @@ namespace eLearning.ViewModels;
 
 public class ProfileViewModel
 {
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public bool HasPassword { get; set; }
+
     [Required, StringLength(80)]
     public string FirstName { get; set; } = "";
 
@@ -13,8 +16,8 @@ public class ProfileViewModel
     [Phone]
     public string? PhoneNumber { get; set; }
 
+    [StringLength(600)]
     public string? Bio { get; set; }
-    public IFormFile? ProfilePicture { get; set; }
 }
 
 public class ChangePasswordViewModel

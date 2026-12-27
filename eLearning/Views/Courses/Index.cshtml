@@ -1,0 +1,39 @@
+@model CourseListViewModel
+@{ ViewData["Title"] = "Courses"; }
+<div class="intro">
+    <span class="label">Course library</span>
+    <h1>Choose your next course</h1>
+</div>
+<form class="filters" method="get" asp-action="Index">
+    <label>Search<input asp-for="Search" type="search" placeholder="Subject or keyword" /></label>
+    <label>Category<select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"><option value="">All categories</option></select></label>
+    <label>Level<select asp-for="Level" asp-items="Html.GetEnumSelectList<CourseLevel>()"><option value="">All levels</option></select></label>
+    <button class="el-action">Search</button>
+    <a asp-action="Index">Clear</a>
+</form>
+@if (Model.Total == 0)
+{
+    <p class="panel">No courses found. Try another keyword or clear the filters.</p>
+}
+<div class="grid">
+    @foreach (var course in Model.Courses)
+    {
+        <a class="tile stack" asp-action="Details" asp-route-id="@course.Id">
+            <partial name="_Cover" model="course" />
+            <span class="label">@course.Category?.Name · @course.Level</span>
+            <h2>@course.Title</h2>
+            <p class="excerpt">@course.Description</p>
+            <strong>View course →</strong>
+        </a>
+    }
+</div>
+<div class="actions">
+    @if (Model.Page > 1)
+    {
+        <a asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-level="@Model.Level" asp-route-categoryId="@Model.CategoryId">← Previous</a>
+    }
+    @if (Model.Total > Model.Page * 9)
+    {
+        <a asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-level="@Model.Level" asp-route-categoryId="@Model.CategoryId">Next →</a>
+    }
+</div>

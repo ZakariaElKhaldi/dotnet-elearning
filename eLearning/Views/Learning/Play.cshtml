@@ -1,0 +1,100 @@
+@model Player
+@{
+    var course = Model.Outline.Course;
+    var steps = Model.Outline.Steps;
+    var index = steps.IndexOf(Model.Current);
+    var done = steps.Count(Model.Progress.Done);
+    ViewData["Title"] = Model.Current.Title;
+}
+<a asp-action="Index">← My learning</a>
+<div class="player">
+    <aside class="panel stack">
+        <h2>@course.Title</h2>
+        <progress value="@done" max="@steps.Count" aria-label="Course progress"></progress>
+        <p>@done of @steps.Count complete</p>
+        @foreach (var section in Model.Outline.Sections)
+        {
+            <strong>@(section.Chapter.Title)</strong>
+            @foreach (var step in steps.Where(s => section.Lessons.Any(l => l.Id == s.LessonId) || section.Quizzes.Any(q => q.Id == s.QuizId)))
+            {
+                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@step.LessonId" asp-route-quizId="@step.QuizId"
+                   aria-current="@(step == Model.Current ? "step" : null)">@(Model.Progress.Done(step) ? "✓" : "○") @(step.QuizId != null ? "Quiz · " : "")@step.Title</a>
+            }
+        }
+        @if (Model.Certificate != null)
+        {
+            <a asp-action="Certificate" asp-route-code="@Model.Certificate.CertificateCode">View certificate →</a>
+        }
+    </aside>
+    <article class="stack">
+        <span class="label">Activity @(index + 1) of @steps.Count</span>
+        <h1>@Model.Current.Title</h1>
+        @if (Model.Lesson is Lesson lesson)
+        {
+            <p>@lesson.DurationMinutes min · @(Model.Progress.Done(Model.Current) ? "Completed" : "In progress")</p>
+            @if (lesson.VideoUrl != null)
+            {
+                <video controls playsinline preload="metadata" src="@lesson.VideoUrl" data-seconds="@Model.Seconds"></video>
+                <form asp-action="Bookmark" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post" id="bookmark" hidden></form>
+                <a href="@lesson.VideoUrl" rel="noreferrer">Open video separately</a>
+            }
+            <p class="prose">@lesson.Content</p>
+            @if (lesson.AttachmentUrl != null) { <a href="@lesson.AttachmentUrl" rel="noreferrer">Lesson resource ↗</a> }
+            @if (!Model.Progress.Done(Model.Current))
+            {
+                <form asp-action="Complete" asp-route-id="@course.Id" asp-route-lessonId="@lesson.Id" method="post">
+                    <button class="el-action">Mark complete →</button>
+                </form>
+            }
+        }
+        @if (Model.Quiz is Quiz quiz)
+        {
+            <p>Score at least @quiz.PassingScore% to pass. You can retry until you pass.</p>
+            @if (!Model.Progress.Done(Model.Current))
+            {
+                <form class="stack wide" asp-action="Submit" asp-route-id="@course.Id" asp-route-quizId="@quiz.Id" method="post">
+                    @foreach (var question in Model.Questions)
+                    {
+                        <fieldset>
+                            <legend>@question.Text</legend>
+                            @foreach (var option in question.Answers)
+                            {
+                                <label class="choice"><input type="radio" name="choices[@question.Id]" value="@option.Id" required />@option.Text</label>
+                            }
+                        </fieldset>
+                    }
+                    <button class="el-action">Submit answers</button>
+                </form>
+            }
+            @if (Model.Attempts.Any())
+            {
+                <h2>Quiz results</h2>
+                @foreach (var attempt in Model.Attempts)
+                {
+                    <p>@attempt.FinishedAt?.ToString("dd MMM yyyy HH:mm") UTC · @attempt.Score% · @(attempt.IsPassed ? "Passed" : "Try again")</p>
+                }
+            }
+        }
+        <div class="row wide">
+            @if (index > 0)
+            {
+                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@steps[index-1].LessonId" asp-route-quizId="@steps[index-1].QuizId">← Previous</a>
+            }
+            @if (index + 1 < steps.Count)
+            {
+                <a asp-action="Play" asp-route-id="@course.Id" asp-route-lessonId="@steps[index+1].LessonId" asp-route-quizId="@steps[index+1].QuizId">Next →</a>
+            }
+        </div>
+        @if (Model.Certificate != null)
+        {
+            <form class="panel stack wide" asp-action="Review" method="post" asp-route-id="@course.Id">
+                <h2>Review this course</h2>
+                <label>Rating<select name="Rating" required>
+                    @for (var i = 5; i >= 1; i--) { <option value="@i" selected="@(Model.Review?.Rating == i)">@i / 5</option> }
+                </select></label>
+                <label>Public comment<textarea name="Comment" maxlength="1000">@Model.Review?.Comment</textarea></label>
+                <button class="outline">Save review</button>
+            </form>
+        }
+    </article>
+</div>
