@@ -8,8 +8,9 @@ public record Dashboard(string FirstName, List<StudentCourse> Courses, int Goal,
 public record TeacherCourse(Course Course, int Students, int Completions);
 public record RosterEntry(string Name, int Lessons, int Quizzes, DateTime? Completed);
 public record StudioCourse(Outline Outline, List<RosterEntry> Students, bool CanEdit,
-    Dictionary<int, List<QuestionPreview>> QuizPreviews);
+    Dictionary<int, List<QuestionPreview>> QuizPreviews, decimal? MeanScore);
 public record QuestionPreview(string Text, List<Answer> Options);
 public record Member(int Id, string Name, string Email, List<string> Roles, bool Suspended);
 public record AdminDashboard(int UserCount, int EnrollmentCount, List<Course> Courses,
-    List<Category> Categories, List<Member> Members, string? Search);
+    List<Category> Categories, List<Member> Members, string? Search, int MemberPage, int MemberCount,
+    int CoursePage, int CourseCount, string? Filter, CourseStatus? Status, int Published, int Completed);

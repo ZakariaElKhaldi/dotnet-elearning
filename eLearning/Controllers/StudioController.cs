@@ -44,7 +44,8 @@ public class StudioController(ApplicationDbContext db, Curriculum curriculum, As
         var previews = questions.GroupBy(q => q.QuizId).ToDictionary(group => group.Key,
             group => group.Select(q => new QuestionPreview(q.Text, q.Options)).ToList());
         return View(new StudioCourse(await curriculum.LoadAsync(course), students,
-            await Editable.AnyAsync(c => c.Id == id), previews));
+            await Editable.AnyAsync(c => c.Id == id), previews,
+            await db.QuizAttempts.Where(a => a.Quiz.Chapter.CourseId == id).AverageAsync(a => a.Score)));
     }
 
     [HttpGet]

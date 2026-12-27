@@ -113,8 +113,17 @@
 {
     <a asp-controller="Admin" asp-action="Index">Go to moderation →</a>
 }
-<h2>Student progress</h2>
-@if (Model.Students.Count == 0) { <p>No enrollments yet.</p> }
+@if (Model.Students.Count > 0)
+{
+    var completed = Model.Students.Count(s => s.Completed.HasValue);
+    <h2>Student progress</h2>
+    <div class="row">
+        <label>@completed of @Model.Students.Count completed
+            <progress value="@completed" max="@Model.Students.Count"></progress>
+        </label>
+        @if (Model.MeanScore is decimal mean) { <strong>@mean.ToString("0.#")% average quiz score</strong> }
+    </div>
+}
 @foreach (var student in Model.Students)
 {
     <div class="entry row">
